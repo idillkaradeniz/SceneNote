@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sign in · SceneNote</title>
+  <meta name="theme-color" content="#17152B">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2317152B'/%3E%3Cpath d='M7 10h18v3.5a2.5 2.5 0 0 0 0 5V22H7v-3.5a2.5 2.5 0 0 0 0-5z' fill='%235B3DF5'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body data-page="auth">
+  <a class="visually-hidden-focusable sn-skip" href="#auth-panel">Skip to sign in</a>
+
+  <main class="sn-auth-layout">
+    <section class="sn-auth-hero" aria-labelledby="hero-title">
+      <p class="sn-brand">Scene<span>Note</span></p>
+      <h1 id="hero-title" class="sn-hero-title">Every film you watch, kept like a ticket stub.</h1>
+      <p class="sn-hero-lede">Log when you watched it, rate it from 1 to 10 and add a note. SceneNote suggests what to watch next from the genres you rate highest.</p>
+
+      <div class="sn-ticket-fan" aria-hidden="true">
+        <div class="sn-fan-item">
+          <article class="ticket" data-genre="Animation">
+            <div class="ticket-stub">
+              <p class="ticket-rating">10<span class="ticket-rating-max">/10</span></p>
+              <p class="ticket-genre">Animation</p>
+            </div>
+            <div class="ticket-body">
+              <p class="ticket-stamp">Watched 30 Oct 2026</p>
+              <p class="ticket-title">Spirited Away <span class="ticket-year">2001</span></p>
+              <p class="ticket-note">The bathhouse at night. Still the best opening act.</p>
+            </div>
+          </article>
+        </div>
+        <div class="sn-fan-item">
+          <article class="ticket" data-genre="Romance">
+            <div class="ticket-stub">
+              <p class="ticket-rating">8<span class="ticket-rating-max">/10</span></p>
+              <p class="ticket-genre">Romance</p>
+            </div>
+            <div class="ticket-body">
+              <p class="ticket-stamp">Watched 15 Nov 2026</p>
+              <p class="ticket-title">Past Lives <span class="ticket-year">2023</span></p>
+              <p class="ticket-note">Quiet, then devastating. That last walk.</p>
+            </div>
+          </article>
+        </div>
+        <div class="sn-fan-item">
+          <article class="ticket" data-genre="Sci-Fi">
+            <div class="ticket-stub">
+              <p class="ticket-rating">9<span class="ticket-rating-max">/10</span></p>
+              <p class="ticket-genre">Sci-Fi</p>
+            </div>
+            <div class="ticket-body">
+              <p class="ticket-stamp">Watched 28 Nov 2026</p>
+              <p class="ticket-title">Arrival <span class="ticket-year">2016</span></p>
+              <p class="ticket-note">Rewatched for the linguistics. The heptapod scenes hold up.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="auth-panel" class="sn-auth-panel" aria-label="Your account">
+      <div class="sn-auth-card">
+        <ul class="nav sn-segmented" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tab-signin" data-bs-toggle="pill" data-bs-target="#pane-signin" type="button" role="tab" aria-controls="pane-signin" aria-selected="true">Sign in</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-signup" data-bs-toggle="pill" data-bs-target="#pane-signup" type="button" role="tab" aria-controls="pane-signup" aria-selected="false">Create account</button>
+          </li>
+        </ul>
+
+        <div id="auth-message" class="sn-message" role="status" hidden></div>
+
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="pane-signin" role="tabpanel" aria-labelledby="tab-signin" tabindex="0">
+            <h2 class="sn-auth-title">Welcome back</h2>
+            <p class="sn-auth-sub">Your movie memories, all in one place.</p>
+            <form id="signin-form">
+              <fieldset>
+                <div class="mb-3">
+                  <label class="form-label" for="signin-email">Email address</label>
+                  <input class="form-control" id="signin-email" name="email" type="email" autocomplete="email" required>
+                </div>
+                <div class="mb-4">
+                  <label class="form-label" for="signin-password">Password</label>
+                  <input class="form-control" id="signin-password" name="password" type="password" autocomplete="current-password" required>
+                </div>
+                <button class="btn btn-primary w-100" type="submit">Sign in</button>
+              </fieldset>
+            </form>
+          </div>
+
+          <div class="tab-pane fade" id="pane-signup" role="tabpanel" aria-labelledby="tab-signup" tabindex="0">
+            <h2 class="sn-auth-title">Create your account</h2>
+            <p class="sn-auth-sub">Start a private diary of the films you watch.</p>
+            <form id="signup-form">
+              <fieldset>
+                <div class="mb-3">
+                  <label class="form-label" for="signup-email">Email address</label>
+                  <input class="form-control" id="signup-email" name="email" type="email" autocomplete="email" required>
+                </div>
+                <div class="mb-4">
+                  <label class="form-label" for="signup-password">Password</label>
+                  <input class="form-control" id="signup-password" name="password" type="password" autocomplete="new-password" minlength="6" required aria-describedby="signup-password-help">
+                  <div id="signup-password-help" class="form-text">At least 6 characters.</div>
+                </div>
+                <button class="btn btn-primary w-100" type="submit">Create account</button>
+              </fieldset>
+            </form>
+          </div>
+        </div>
+
+        <p class="sn-auth-note">Only your own movie diary is accessible after you sign in.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <!-- Modules (docs/ui.md): remove the comment around your own line once the file exists. -->
+  <!-- Cihad: <script type="module" src="js/auth.js"></script> -->
+</body>
+</html>
