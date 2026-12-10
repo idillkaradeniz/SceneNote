@@ -52,7 +52,51 @@ Form input → saved entry → movie card:
 | Arrival | 2016 | Sci-Fi | 2026-10-14 | 9 | Thoughtful sci-fi, memorable ending. | `Arrival · 2016 • Sci-Fi • 14 Oct · 9/10` |
 | Whiplash | 2014 | Drama | 2026-09-20 | 8 | Intense and inspiring. | `Whiplash · 2014 • Drama • 20 Sep · 8/10` |
 
-## 2. Local catalog (`js/catalog.js`)
+## 2. Movie form validation (`js/form.js`)
+
+### Markup the form expects
+
+Input `name` attributes match the `movie_entries` columns. The form uses `novalidate` so JavaScript shows the messages.
+
+| Field | Element | Error element |
+|---|---|---|
+| Title | `<input name="title">` | `<div class="invalid-feedback" data-error-for="title">` |
+| Release year | `<input name="release_year" type="number">` | `data-error-for="release_year"` |
+| Genre | `<select name="genre">`, options from `fillGenreOptions(select)` | `data-error-for="genre"` |
+| Date watched | `<input name="watched_on" type="date">` | `data-error-for="watched_on"` |
+| Rating | `<input name="rating" type="number" min="1" max="10" step="1">` | `data-error-for="rating"` |
+| Note | `<textarea name="note">` | `data-error-for="note"` |
+
+Invalid inputs get Bootstrap's `is-invalid` class and `aria-invalid="true"`, and the first invalid input receives focus.
+
+### Rules
+
+| Field | Rule | Message |
+|---|---|---|
+| `title` | Trimmed, required, at most 200 characters | Enter the movie title. |
+| `release_year` | 4-digit whole number from 1888 to next year | Enter a year between 1888 and 2027. |
+| `genre` | One value from `GENRES` | Choose a genre from the list. |
+| `watched_on` | Real `YYYY-MM-DD` date, not in the future, not before the release year | Enter a valid date. / The watch date cannot be in the future. |
+| `rating` | Whole number 1–10 | Rating must be a whole number from 1 to 10. |
+| `note` | Optional, trimmed, at most 500 characters | Note must be 500 characters or fewer. |
+
+All errors are reported together. `validateMovieFields(raw)` returns `{ ok: true, fields }` with `release_year` and `rating` as numbers, or `{ ok: false, errors }`.
+
+`attachMovieForm(form, onValid)` calls `onValid(fields)` only when the form is valid, so an invalid form never reaches `createEntry` or `updateEntry`.
+
+### Acceptance check (day 03)
+
+Run `node --test` from the project root.
+
+| Input | Expected | Result |
+|---|---|---|
+| Blank title | "Enter the movie title." | Pass |
+| Missing watch date | "Enter the date you watched the movie." | Pass |
+| Rating 0, 11, 8.5 | "Rating must be a whole number from 1 to 10." | Pass |
+| Rating 1 and 10 | Accepted | Pass |
+| Valid Arrival draft | `{ title: "Arrival", release_year: 2016, genre: "Sci-Fi", watched_on: "2026-10-14", rating: 9, note: "…" }` | Pass |
+
+## 3. Local catalog (`js/catalog.js`)
 
 | Export | Purpose |
 |---|---|

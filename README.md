@@ -140,3 +140,11 @@ The project has no build step. Once the first screens are in place:
    ```
 2. Add the Supabase project URL and public anon key to the configuration file (details will be added with the authentication module).
 3. Open `index.html` with a local static server, for example the VS Code Live Server extension.
+
+### Running the tests
+
+The logic tests use Node's built-in test runner (Node 22.12 or newer), with no packages to install:
+
+```bash
+node --test
+```
