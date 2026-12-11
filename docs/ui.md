@@ -1,0 +1,191 @@
+# SceneNote · Arayüz sözleşmesi
+
+Sahibi: Çağrı · Son güncelleme: 10 Aralık 2026
+
+Bu belge dört ekranın dosyalarını, ekranlar arası geçişleri ve diğer modüllerin bağlanacağı HTML seçicilerini tanımlar. Kural: **seçiciyi Çağrı değiştirir, onu kullanan davranışı modül sahibi yazar.** Bir seçiciye ihtiyaç duyarsan bu belgeye ekleme isteği aç; HTML'i kendin değiştirme.
+
+Arayüz metinleri İngilizcedir. Belgeler Türkçedir.
+
+## Ekranlar ve geçişler
+
+| Dosya | Ekran | Oturum | Yüklenen modüller |
+|---|---|---|---|
+| `index.html` | Sign in / Create account | Gerekmez | `js/auth.js` |
+| `diary.html` | My Diary | Gerekir | `js/auth.js`, `js/diary.js` |
+| `movie.html` | Add movie / Edit movie (`?id=<uuid>`) | Gerekir | `js/auth.js`, `js/form.js` |
+| `recommendations.html` | Recommendations | Gerekir | `js/auth.js`, `js/recommendations.js` |
+
+```mermaid
+flowchart LR
+  A["index.html<br/>Sign in / Create account"] -->|giriş başarılı| B["diary.html<br/>My Diary"]
+  B -->|Add movie| C["movie.html<br/>Add movie"]
+  B -->|karttaki Edit| D["movie.html?id=…<br/>Edit movie"]
+  C -->|Save movie · Cancel| B
+  D -->|Save movie · Cancel| B
+  B <-->|gezinme| E["recommendations.html<br/>Recommendations"]
+  E -->|Add movie| C
+  B & C & D & E -->|Sign out| A
+```
+
+- Oturumu olmayan kullanıcı korunan bir sayfayı açarsa `auth.js` onu `index.html`'e gönderir.
+- Oturumu olan kullanıcı `index.html`'i açarsa `auth.js` onu `diary.html`'e gönderir.
+- Kayıt ya da düzenleme başarılı olunca `form.js` kullanıcıyı `diary.html`'e döndürür ve aşağıdaki flash mesajını bırakır.
+
+Modül etiketleri her sayfanın sonunda yorum satırı olarak hazırdır. Dosyanı ekleyince kendi satırının yorumunu kaldır. Modüller `type="module"` ile yüklenir; bu yüzden sayfaları `file://` ile değil yerel sunucuyla açın:
+
+```bash
+python -m http.server 5500
+# http://localhost:5500/index.html
+```
+
+## Ortak işaretler
+
+| Seçici | Nerede | Anlamı | Kullanan |
+|---|---|---|---|
+| `body[data-page]` | Tüm sayfalar | `auth`, `diary`, `movie`, `recommendations` | Herkes |
+| `body[data-auth="required"]` | Korunan üç sayfa | Oturum yoksa yönlendir | Cihad |
+| `#nav-user-email` | Üst çubuk | Oturumdaki e-posta (masaüstünde görünür) | Cihad |
+| `#sign-out` | Üst çubuk | Çıkış düğmesi | Cihad |
+
+### Durum alanları
+
+Yükleniyor, boş ve hata gibi durumlar ayrı elemanlardır ve `hidden` özniteliğiyle açılıp kapanır. Aynı anda bir ekranda tek durum görünür.
+
+```js
+el.hidden = false; // göster
+el.hidden = true;  // gizle
+```
+
+### Mesaj alanları
+
+Her ekranda bir mesaj alanı vardır: `.sn-message`, `role="status"`, başta `hidden`. Mesaj göstermek için:
+
+```js
+el.textContent = 'Movie deleted.';
+el.dataset.tone = 'success'; // success | error | info
+el.hidden = false;
+```
+
+Metin kuralları: eylem ile sonucu aynı kelimeyi kullanır (Save movie → "Movie saved.", Delete movie → "Movie deleted."). Hata mesajı ne olduğunu ve ne yapılacağını söyler, özür dilemez.
+
+### Sayfalar arası flash mesajı
+
+`form.js` kayıttan sonra yönlendirmeden önce şunu yazar; `diary.js` panoyu açınca okur, `#diary-message`'da gösterir ve siler:
+
+```js
+sessionStorage.setItem('sn:flash', JSON.stringify({ text: 'Movie saved.', tone: 'success' }));
+```
+
+## Ekran seçicileri
+
+### `index.html` · Sign in / Create account (Cihad)
+
+| Seçici | Eleman |
+|---|---|
+| `#signin-form` | Giriş formu (`email`, `password`) |
+| `#signin-email`, `#signin-password` | Giriş alanları |
+| `#signup-form` | Kayıt formu (`email`, `password`) |
+| `#signup-email`, `#signup-password` | Kayıt alanları (şifre en az 6 karakter) |
+| `#auth-message` | Mesaj alanı |
+
+Sekme geçişini Bootstrap yapar; ek kod gerekmez. Gönderim sırasında formun `fieldset`'ini `disabled` yap.
+
+### `diary.html` · My Diary (Çağrı, İdil, Cihad)
+
+| Seçici | Eleman | Kullanan |
+|---|---|---|
+| `#diary-count` | "3 films logged" sayacı | Çağrı |
+| `#diary-filters` | Arama formu (`role="search"`) | İdil |
+| `#search-input` | Başlık araması | İdil |
+| `#genre-filter` | Tür seçimi; `""` = tüm türler | İdil |
+| `[data-action="clear-filters"]` | Araç çubuğundaki ve boş sonuçtaki temizleme düğmeleri | İdil |
+| `#diary-loading` | Yükleniyor durumu | Çağrı |
+| `#diary-error`, `#diary-retry` | Yükleme hatası ve yeniden deneme | Çağrı |
+| `#diary-empty` | Günlük boş | Çağrı |
+| `#diary-no-results`, `#no-results-text` | Arama eşleşmedi | Çağrı, İdil |
+| `#diary-list` | Kart listesi | Çağrı |
+| `#entry-card-template` | Kart şablonu (`<template>`) | Çağrı |
+| `#diary-message` | Mesaj alanı | Herkes |
+| `#delete-modal` | Silme onayı (Bootstrap modal) | İdil |
+| `#delete-modal-title` | Onayda gösterilen film adı | İdil |
+| `#delete-confirm` | Onay düğmesi | İdil |
+
+Kart yapısı (`#entry-card-template` içinden çoğaltılır):
+
+| Seçici | İçerik |
+|---|---|
+| `article.ticket[data-entry-id][data-genre]` | Kartın kendisi. `data-genre` koçan rengini seçer. |
+| `[data-field="rating"]` | Puan (1–10) |
+| `[data-field="genre"]` | Tür adı |
+| `[data-field="watched_on"]` | İzleme tarihi (`time[datetime]`) |
+| `[data-field="title"]` | Başlık |
+| `[data-field="release_year"]` | Çıkış yılı |
+| `[data-field="note"]` | Not; metni boş bırakılırsa CSS elemanı gizler |
+| `a[data-action="edit"]` | `movie.html?id=<id>` bağlantısı |
+| `button[data-action="delete"]` | Silme düğmesi |
+
+Aynı `data-field` bir kartta birden fazla yerde olabilir. Örneğin başlık, Edit ve Delete düğmelerinde ekran okuyucu için tekrar yazılır. Bu yüzden `querySelectorAll` ile hepsini doldur.
+
+İdil'in `diary-actions.js` dosyası `#diary-list` üzerinde tek bir `click` dinleyicisi kullanır ve kimliği `event.target.closest('.ticket').dataset.entryId` ile okur. Kartlar yeniden çizildiğinde dinleyici çalışmaya devam eder.
+
+### `movie.html` · Add movie / Edit movie (İdil)
+
+| Seçici | Eleman |
+|---|---|
+| `#form-title` | Başlık: "Add movie" / "Edit movie" |
+| `#movie-form` | Form |
+| `#movie-fields` | Tüm alanları saran `fieldset`; kayıt sırasında `disabled` |
+| `#title` | `name="title"`, zorunlu |
+| `#release_year` | `name="release_year"`, 1888–2100 |
+| `#genre` | `name="genre"`, tek tür |
+| `#watched_on` | `name="watched_on"`, tarih |
+| `#rating` | `name="rating"`, 1–10 tamsayı |
+| `#note` | `name="note"`, isteğe bağlı, en fazla 280 karakter |
+| `#<alan>-error` | Alanın altındaki hata metni (`.invalid-feedback`) |
+| `#form-submit` | "Save movie" (ekleme ve düzenlemede aynı) |
+| `#form-message` | Mesaj alanı |
+
+Alan adları veritabanı sütunlarıyla birebir aynıdır, bu yüzden `new FormData(form)` doğrudan `createEntry(fields)`'e uyar. `FormData` değerleri metin döner; `release_year` ve `rating`'i sayıya çevir.
+
+Formda `novalidate` var: tarayıcının kendi baloncukları çıkmaz, doğrulamayı `form.js` yapar. HTML'deki `required`, `min`, `max`, `step` ve `maxlength` öznitelikleri `checkValidity()` için duruyor. Hata göstermek için alana `is-invalid` sınıfını ekle ve metni `#<alan>-error`'a yaz; metin varken görünür, boşaltınca kaybolur.
+
+### `recommendations.html` · Recommendations (İdil)
+
+| Seçici | Eleman |
+|---|---|
+| `#rec-heading` | "Picked for you" ya da varsayılan listede "Start with these" |
+| `#rec-reason` | Gerekçe, ör. "Because you rated Sci-Fi highly." Varsayılan listede "You haven’t rated a movie 8 or higher yet." Ardından gelen "Suggested movies you have not logged yet." sabit metindir. |
+| `#rec-loading`, `#rec-error`, `#rec-empty` | Durumlar |
+| `#rec-list` | Öneri kartları |
+| `#rec-card-template` | Kart şablonu: `article.ticket.ticket--uncut[data-genre]`, `[data-field="title"]`, `[data-field="release_year"]`, `[data-field="genre"]`. "From starter catalog" satırı şablonda sabittir. |
+| `#rec-message` | Mesaj alanı |
+
+## Türler
+
+Formdaki, filtredeki ve katalogdaki tür değerleri aynı yazımı kullanır. Veritabanına bu metinler kaydedilir:
+
+`Action` · `Animation` · `Comedy` · `Documentary` · `Drama` · `Horror` · `Romance` · `Sci-Fi` · `Thriller`
+
+Yeni tür eklemek için bu listeyi, iki `<select>`'i ve `css/app.css` içindeki koçan rengini birlikte güncelle.
+
+## Veri arayüzü (Cihad · `js/entries.js`)
+
+Ekip planındaki sözleşme. Tümü asenkron.
+
+| İşlev | Sonuç |
+|---|---|
+| `listEntries()` | Oturum sahibinin kayıtları, dizi |
+| `getEntry(id)` | Kayıt ya da `null` |
+| `createEntry(fields)` | Oluşan kayıt; başarısızsa hata fırlatır |
+| `updateEntry(id, fields)` | Güncel kayıt; başarısızsa hata fırlatır |
+| `deleteEntry(id)` | Başarısızsa hata fırlatır |
+
+Alanlar: `id`, `user_id`, `title`, `release_year`, `genre`, `watched_on`, `rating`, `note`, `created_at`. `user_id` oturumdan gelir, formdan gönderilmez.
+
+## Görsel dil
+
+- Günlük kaydı bir sinema bileti koçanıdır. Koçan rengi türü, koçandaki büyük sayı puanı gösterir.
+- Öneri kartı kesilmemiş bilettir ("ADMIT ONE"): henüz izlenmemiş film.
+- Yazı tipleri: başlıklar Big Shoulders Display, metin Instrument Sans, tarih ve sayılar DM Mono.
+- Ana eylem rengi mor (`--sn-violet`), gezinme koyu lacivert (`--sn-ink`).
+- 768 pikselin altında gezinme alt sekme çubuğuna iner ve kartlar tek sütun olur.
