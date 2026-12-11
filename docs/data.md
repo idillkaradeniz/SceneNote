@@ -1,0 +1,84 @@
+# SceneNote · Veri ve oturum sözleşmesi
+
+Sahibi: Cihad · Son güncelleme: 11 Aralık 2026
+
+Bu belge `movie_entries` tablosunu, erişim kurallarını (RLS), oturum modülünü ve diğer modüllerin kullandığı veri arayüzünü tanımlar. Ekran seçicileri için `docs/ui.md`, form ve öneri kuralları için `docs/features.md` geçerlidir.
+
+## Dosyalar
+
+| Dosya | Görevi |
+|---|---|
+| `supabase/migrations/20261210000000_create_movie_entries.sql` | Tablo, kısıtlar, izinler ve RLS kuralları |
+| `supabase/tests/rls_check.sql` | İki hesapla sahiplik denemesi (yerel Postgres veya Supabase SQL Editor) |
+| `js/config.js` | Supabase proje URL'si ve yayınlanabilir (publishable / anon) anahtar |
+| `js/client.js` | Tek Supabase istemcisi (`getClient()`) |
+| `js/auth.js` | Kayıt, giriş, çıkış, korunan sayfa kontrolü, üst çubuktaki e-posta |
+| `js/entries.js` | Veri arayüzü (gün 4–5). Gelene kadar `js/data.js` sahte depoyu (`entries-mock.js`) kullanır. |
+
+## `movie_entries` tablosu
+
+| Alan | Tip | Kim yazar | Kural |
+|---|---|---|---|
+| `id` | `uuid` | veritabanı | Birincil anahtar, `gen_random_uuid()` |
+| `user_id` | `uuid` | oturum | `auth.users(id)`'ye bağlı, varsayılanı `auth.uid()`. Formdan gönderilmez. Kullanıcı silinince kayıtları da silinir. |
+| `title` | `text` | form | Boş olamaz, en fazla 200 karakter |
+| `release_year` | `integer` | form | 1888–2100 |
+| `genre` | `text` | form | Tek değer: `Action`, `Animation`, `Comedy`, `Documentary`, `Drama`, `Horror`, `Romance`, `Sci-Fi`, `Thriller` |
+| `watched_on` | `date` | form | `YYYY-MM-DD` |
+| `rating` | `integer` | form | 1–10 tamsayı |
+| `note` | `text` | form | İsteğe bağlı (`null` olabilir), en fazla 280 karakter |
+| `created_at` | `timestamptz` | veritabanı | Eklemede `now()` |
+
+Formdaki kurallar (`js/form.js`) kullanıcıya mesaj göstermek içindir. Tablodaki `check` kısıtları aynı kuralların son savunmasıdır. Biri değişirse diğeri de güncellenir. Tür listesi değişirse `docs/ui.md`'deki tür listesiyle birlikte yeni bir migration yazılır.
+
+## Erişim kuralları (RLS)
+
+- Tabloda RLS açıktır. Oturumsuz istemci (`anon`) tabloya hiç erişemez, tüm yetkileri geri alınmıştır.
+- Oturumlu kullanıcı (`authenticated`) yalnız `user_id = auth.uid()` olan satırları **okur, ekler, günceller ve siler**.
+- Güncellemede hem eski satır hem yeni satır oturumla eşleşmelidir. Bir kullanıcı kendi kaydını başkasına devredemez.
+- Güncelleme yetkisi yalnız form alanlarındadır (`title`, `release_year`, `genre`, `watched_on`, `rating`, `note`). `id`, `user_id` ve `created_at` sonradan değiştirilemez.
+- B kullanıcısı A'nın kaydını kimliğiyle istediğinde hata almaz, **boş sonuç** alır. Güncelleme ve silme de sıfır satırı etkiler. Bu yüzden `entries.js` etkilenen satır yoksa başarı döndürmez (gün 5).
+
+## Veri arayüzü (`js/entries.js`, gün 4–5)
+
+Diğer modüller bu işlevleri `js/data.js` üzerinden içe aktarır. Tümü asenkrondur.
+
+| İşlev | Başarı | Başarısızlık |
+|---|---|---|
+| `listEntries()` | Oturum sahibinin kayıtları, `created_at`'e göre yeniden eskiye dizi | Hata fırlatır |
+| `getEntry(id)` | Kayıt ya da bulunamazsa `null` | Hata fırlatır |
+| `createEntry(fields)` | Veritabanının döndürdüğü yeni kayıt | Hata fırlatır |
+| `updateEntry(id, fields)` | Güncel kayıt | Kayıt yoksa ya da başkasınınsa hata fırlatır |
+| `deleteEntry(id)` | `undefined` | Kayıt yoksa ya da başkasınınsa hata fırlatır |
+
+`fields` yalnız `title`, `release_year`, `genre`, `watched_on`, `rating`, `note` içerir. Fazladan gelen alanlar (örneğin `user_id`) gönderilmez. `release_year` ve `rating` sayıdır.
+
+## Oturum modülü (`js/auth.js`)
+
+Her sayfa `<script type="module" src="js/auth.js">` ile yükler.
+
+| Sayfa | Davranış |
+|---|---|
+| `index.html` (`data-page="auth"`) | Oturum varsa `diary.html`'e gönderir. Giriş başarılıysa `diary.html`'e gider. Kayıtta e-posta onayı gerekiyorsa onay mesajını gösterir, gerekmiyorsa doğrudan panoya gider. |
+| `data-auth="required"` olan sayfalar | Oturum yoksa `index.html`'e gönderir. `#nav-user-email`'e e-postayı yazar. `#sign-out` oturumu kapatıp `index.html`'e döner. Başka sekmede çıkış yapılırsa ya da sayfa geri tuşuyla önbellekten açılırsa yeniden kontrol eder. |
+
+Kullanıcıya gösterilen mesajlar `docs/ui.md`'deki tabloyla aynıdır. Ek olarak, onaylanmamış hesapla giriş denenirse "Confirm your account from your email, then sign in." gösterilir. Supabase ayarları yapılmamışsa (`js/config.js` boş) formlar "SceneNote isn't connected to its database yet…" hatasını gösterir.
+
+## Kurulum
+
+1. [supabase.com](https://supabase.com) üzerinde proje oluştur.
+2. **SQL Editor**'da `supabase/migrations/20261210000000_create_movie_entries.sql` dosyasının tamamını çalıştır.
+3. **Project Settings → API** sayfasından Project URL'yi ve publishable (anon) anahtarı `js/config.js`'e yaz. **`service_role` / secret anahtarı asla repoya ve istemciye girmez.**
+4. **Authentication → Sign In / Providers → Email** açık olmalı. "Confirm email" açıksa kayıttan sonra kullanıcı e-postasındaki bağlantıyı açar. **Authentication → URL Configuration → Site URL** olarak yerel sunucu adresini (`http://localhost:5500`) yaz.
+5. Sayfaları yerel sunucuyla aç: `python -m http.server 5500`.
+
+Parola, test hesabı bilgisi ve token repoya yazılmaz.
+
+## Deneme sonuçları
+
+| Tarih | Deneme | Ortam | Sonuç |
+|---|---|---|---|
+| 11 Aralık | `node --test`: 20 oturum testi (mesajlar, yönlendirme, form kilidi, çıkış, önizleme modu) ve ekibin 49 testi | Node 24 | 69/69 geçti |
+| 11 Aralık | `supabase/tests/rls_check.sql`: A ve B hesapları, oturumsuz istemci, alan kısıtları | Docker `postgres:17` + `supabase/tests/local_auth_stub.sql` | Geçti ("RLS check passed"). RLS kapatılınca ve ekleme kuralı gevşetilince test hatayı yakaladı. |
+| — | Dört sayfanın tarayıcıda açılması, konsolda hata olmaması | Tarayıcı | **Bekliyor:** elle denenecek |
+| — | Gerçek Supabase projesinde kayıt, giriş, çıkış | Supabase | **Bekliyor:** proje URL'si ve anahtar `js/config.js`'e girilince tekrarlanacak |
