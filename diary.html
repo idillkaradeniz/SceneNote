@@ -33,13 +33,13 @@
   <main id="main" class="sn-main container-xl">
     <header class="sn-page-head">
       <div>
-        <p id="diary-count" class="sn-eyebrow">4 films logged</p>
+        <p id="diary-count" class="sn-eyebrow"></p>
         <h1 class="sn-page-title">My Diary</h1>
       </div>
       <a class="btn btn-primary d-none d-md-inline-block" href="movie.html">Add movie</a>
     </header>
 
-    <form id="diary-filters" class="sn-toolbar" role="search" aria-label="Filter your diary">
+    <form id="diary-filters" class="sn-toolbar" role="search" aria-label="Filter your diary" hidden>
       <div class="sn-search">
         <label class="visually-hidden" for="search-input">Search by title</label>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -63,7 +63,7 @@
 
     <div id="diary-message" class="sn-message" role="status" hidden></div>
 
-    <div id="diary-loading" class="sn-state sn-state--loading" role="status" hidden>
+    <div id="diary-loading" class="sn-state sn-state--loading" role="status">
       <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
       <span>Loading your diary…</span>
     </div>
@@ -86,77 +86,8 @@
       <button class="btn sn-btn-outline" type="button" data-action="clear-filters">Clear filters</button>
     </div>
 
-    <!-- Day 2 static preview. js/diary.js replaces these with cards built from #entry-card-template. -->
-    <ul id="diary-list" class="sn-ticket-grid" aria-label="Diary entries">
-      <li>
-        <article class="ticket" data-entry-id="preview-1" data-genre="Sci-Fi">
-          <div class="ticket-stub">
-            <p class="ticket-rating"><span class="visually-hidden">Rated </span><span data-field="rating">9</span><span class="ticket-rating-max">/10</span></p>
-            <p class="ticket-genre" data-field="genre">Sci-Fi</p>
-          </div>
-          <div class="ticket-body">
-            <p class="ticket-stamp">Watched <time data-field="watched_on" datetime="2026-11-28">28 Nov 2026</time></p>
-            <h2 class="ticket-title"><span data-field="title">Arrival</span> <span class="ticket-year" data-field="release_year">2016</span></h2>
-            <p class="ticket-note" data-field="note">Rewatched for the linguistics. The heptapod scenes still hold up.</p>
-            <div class="ticket-actions">
-              <a class="ticket-action" href="movie.html?id=preview-1" data-action="edit">Edit<span class="visually-hidden"> Arrival</span></a>
-              <button class="ticket-action ticket-action--danger" type="button" data-action="delete">Delete<span class="visually-hidden"> Arrival</span></button>
-            </div>
-          </div>
-        </article>
-      </li>
-      <li>
-        <article class="ticket" data-entry-id="preview-2" data-genre="Romance">
-          <div class="ticket-stub">
-            <p class="ticket-rating"><span class="visually-hidden">Rated </span><span data-field="rating">8</span><span class="ticket-rating-max">/10</span></p>
-            <p class="ticket-genre" data-field="genre">Romance</p>
-          </div>
-          <div class="ticket-body">
-            <p class="ticket-stamp">Watched <time data-field="watched_on" datetime="2026-11-15">15 Nov 2026</time></p>
-            <h2 class="ticket-title"><span data-field="title">Past Lives</span> <span class="ticket-year" data-field="release_year">2023</span></h2>
-            <p class="ticket-note" data-field="note">Quiet, then devastating. That last walk to the car.</p>
-            <div class="ticket-actions">
-              <a class="ticket-action" href="movie.html?id=preview-2" data-action="edit">Edit<span class="visually-hidden"> Past Lives</span></a>
-              <button class="ticket-action ticket-action--danger" type="button" data-action="delete">Delete<span class="visually-hidden"> Past Lives</span></button>
-            </div>
-          </div>
-        </article>
-      </li>
-      <li>
-        <article class="ticket" data-entry-id="preview-3" data-genre="Comedy">
-          <div class="ticket-stub">
-            <p class="ticket-rating"><span class="visually-hidden">Rated </span><span data-field="rating">7</span><span class="ticket-rating-max">/10</span></p>
-            <p class="ticket-genre" data-field="genre">Comedy</p>
-          </div>
-          <div class="ticket-body">
-            <p class="ticket-stamp">Watched <time data-field="watched_on" datetime="2026-11-02">2 Nov 2026</time></p>
-            <h2 class="ticket-title"><span data-field="title">Everything Everywhere All at Once</span> <span class="ticket-year" data-field="release_year">2022</span></h2>
-            <p class="ticket-note" data-field="note">Too long by twenty minutes, but the hot-dog-fingers universe made the whole room laugh out loud.</p>
-            <div class="ticket-actions">
-              <a class="ticket-action" href="movie.html?id=preview-3" data-action="edit">Edit<span class="visually-hidden"> Everything Everywhere All at Once</span></a>
-              <button class="ticket-action ticket-action--danger" type="button" data-action="delete">Delete<span class="visually-hidden"> Everything Everywhere All at Once</span></button>
-            </div>
-          </div>
-        </article>
-      </li>
-      <li>
-        <article class="ticket" data-entry-id="preview-4" data-genre="Animation">
-          <div class="ticket-stub">
-            <p class="ticket-rating"><span class="visually-hidden">Rated </span><span data-field="rating">10</span><span class="ticket-rating-max">/10</span></p>
-            <p class="ticket-genre" data-field="genre">Animation</p>
-          </div>
-          <div class="ticket-body">
-            <p class="ticket-stamp">Watched <time data-field="watched_on" datetime="2026-10-30">30 Oct 2026</time></p>
-            <h2 class="ticket-title"><span data-field="title">Spirited Away</span> <span class="ticket-year" data-field="release_year">2001</span></h2>
-            <p class="ticket-note" data-field="note"></p>
-            <div class="ticket-actions">
-              <a class="ticket-action" href="movie.html?id=preview-4" data-action="edit">Edit<span class="visually-hidden"> Spirited Away</span></a>
-              <button class="ticket-action ticket-action--danger" type="button" data-action="delete">Delete<span class="visually-hidden"> Spirited Away</span></button>
-            </div>
-          </div>
-        </article>
-      </li>
-    </ul>
+    <!-- js/diary.js fills this list from #entry-card-template. -->
+    <ul id="diary-list" class="sn-ticket-grid" aria-label="Diary entries" hidden></ul>
 
     <template id="entry-card-template">
       <li>
@@ -198,6 +129,6 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
   <!-- Modules (docs/ui.md): remove the comment around your own line once the file exists. -->
   <!-- Cihad: <script type="module" src="js/auth.js"></script> -->
-  <!-- Çağrı: <script type="module" src="js/diary.js"></script> -->
+  <script type="module" src="js/diary.js"></script>
 </body>
 </html>

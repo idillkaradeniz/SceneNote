@@ -1,6 +1,6 @@
 # SceneNote · Arayüz sözleşmesi
 
-Sahibi: Çağrı · Son güncelleme: 10 Aralık 2026
+Sahibi: Çağrı · Son güncelleme: 11 Aralık 2026
 
 Bu belge dört ekranın dosyalarını, ekranlar arası geçişleri ve diğer modüllerin bağlanacağı HTML seçicilerini tanımlar. Kural: **seçiciyi Çağrı değiştirir, onu kullanan davranışı modül sahibi yazar.** Bir seçiciye ihtiyaç duyarsan bu belgeye ekleme isteği aç; HTML'i kendin değiştirme.
 
@@ -86,9 +86,34 @@ sessionStorage.setItem('sn:flash', JSON.stringify({ text: 'Movie saved.', tone: 
 | `#signin-email`, `#signin-password` | Giriş alanları |
 | `#signup-form` | Kayıt formu (`email`, `password`) |
 | `#signup-email`, `#signup-password` | Kayıt alanları (şifre en az 6 karakter) |
-| `#auth-message` | Mesaj alanı |
+| `#signin-submit`, `#signup-submit` | Gönder düğmeleri |
+| `#auth-message` | Mesaj alanı (iki sekme için ortak) |
 
-Sekme geçişini Bootstrap yapar; ek kod gerekmez. Gönderim sırasında formun `fieldset`'ini `disabled` yap.
+Sekme geçişini Bootstrap yapar. Gönderim sırasında formun `fieldset`'ini `disabled` yap. Düğme bu sürede kendiliğinden "Signing in…" / "Creating account…" yazar ve dönen simge gösterir. Düğme metnini koddan değiştirme. İş bitince `disabled`'ı kaldır.
+
+```js
+const fieldset = form.querySelector('fieldset');
+fieldset.disabled = true;
+try { /* Supabase çağrısı */ } finally { fieldset.disabled = false; }
+```
+
+Sekme değişince eski mesaj diğer forma ait görünmesin diye `#auth-message`'ı gizle:
+
+```js
+document.querySelectorAll('[data-bs-toggle="pill"]').forEach((tab) =>
+  tab.addEventListener('shown.bs.tab', () => { message.hidden = true; }));
+```
+
+Önerilen mesajlar (yukarıdaki metin kurallarına uyar):
+
+| Durum | `data-tone` | Metin |
+|---|---|---|
+| E-posta ya da şifre yanlış | `error` | Email or password is incorrect. Check both and try again. |
+| Bu e-postayla hesap var | `error` | This email already has an account. Sign in instead. |
+| Bağlantı yok | `error` | Couldn't reach SceneNote. Check your connection and try again. |
+| Kayıt oldu, e-posta onayı gerekiyor | `success` | Account created. Confirm it from your email, then sign in. |
+
+Giriş başarılıysa mesaj gösterme, doğrudan `diary.html`'e yönlendir.
 
 ### `diary.html` · My Diary (Çağrı, İdil, Cihad)
 
@@ -109,6 +134,10 @@ Sekme geçişini Bootstrap yapar; ek kod gerekmez. Gönderim sırasında formun 
 | `#delete-modal` | Silme onayı (Bootstrap modal) | İdil |
 | `#delete-modal-title` | Onayda gösterilen film adı | İdil |
 | `#delete-confirm` | Onay düğmesi | İdil |
+
+Durumları `diary.js` yönetir. Sayfa `#diary-loading` açık olarak gelir. Kayıtlar gelince ya kartlar (`#diary-list`) ya da `#diary-empty` görünür. Okuma başarısız olursa `#diary-error` görünür, `#diary-retry` yeniden dener. Arama çubuğu (`#diary-filters`) yalnız kartlar ya da `#diary-no-results` görünürken açıktır. Yükleniyor, hata ve boş günlük durumlarında gizlidir.
+
+`js/entries.js` gelene kadar (gün 4) pano örnek kayıtları gösterir. Durumların her biri adresle tek başına açılabilir: `diary.html?preview=loading`, `?preview=empty`, `?preview=error`.
 
 Kart yapısı (`#entry-card-template` içinden çoğaltılır):
 

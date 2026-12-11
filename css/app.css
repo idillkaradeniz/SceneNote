@@ -161,6 +161,7 @@ body {
   display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem;
   margin-bottom: 1.75rem;
 }
+#diary-count:empty::before { content: "\00a0"; } /* keeps the line while diary.js loads */
 
 .sn-toolbar {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem) auto; gap: .75rem;
@@ -405,6 +406,12 @@ body {
   width: 100%; border-radius: 999px; font-weight: 600;
 }
 .sn-segmented .nav-link.active { background: var(--sn-paper); color: var(--sn-ink); box-shadow: 0 1px 3px rgb(23 21 43 / .14); }
+
+/* Busy label shows while auth.js keeps the form's fieldset disabled (docs/ui.md). Full opacity keeps it readable. */
+.sn-submit { --bs-btn-disabled-opacity: 1; }
+.sn-submit-busy { display: none; align-items: center; justify-content: center; gap: .55rem; }
+fieldset:disabled .sn-submit-idle { display: none; }
+fieldset:disabled .sn-submit-busy { display: inline-flex; }
 
 @media (max-width: 991.98px) {
   .sn-auth-layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
