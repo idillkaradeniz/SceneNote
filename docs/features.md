@@ -253,3 +253,39 @@ Checked by loading `movie.html` with jsdom and the mock (`node --test` also runs
 | Save fails | No entry, no flash, no navigation, error message shown, fields unlocked, typed text kept | Pass |
 
 Open: the diary page still shows `diary.js` sample entries, so a saved movie appears on a card only after `diary.js` reads from `data.js`. Not yet run in a real browser.
+
+## 7. Edit and confirmed delete
+
+### Edit (`movie.html?id=<id>`, `js/form.js`)
+
+1. `#form-title` and the page title change to "Edit movie"; fields stay locked while `getEntry(id)` runs.
+2. Found: the form is filled with the entry and unlocked. Save calls `updateEntry(id, fields)`, so no new row is added, then goes back to `diary.html` with "Movie saved.".
+3. Not found (`null`): "This movie isn’t in your diary. It may have been deleted." Fields stay locked.
+4. Load fails: "This movie didn’t load. Check your connection and reload the page."
+5. Save fails: same as add mode; typed text is kept.
+
+### Delete (`diary.html`, `js/diary-actions.js`)
+
+1. One click listener on `#diary-list` reads the id from `closest('.ticket').dataset.entryId` and puts the film title into `#delete-modal-title`.
+2. "Keep movie", the close button or Esc: nothing is deleted.
+3. "Delete movie" (`#delete-confirm`): the button is disabled while `deleteEntry(id)` runs, so a double click deletes once.
+4. Success: the modal closes, the card is removed, `#diary-count` is updated (`countLabel` from `diary.js`), the empty state is shown when no card is left, and `#diary-message` says "Movie deleted.".
+5. Failure: the modal closes, the card stays, `#diary-message` says "Movie not deleted. Check your connection and try again.".
+
+### Acceptance check (day 05)
+
+Checked with jsdom on `movie.html`, and on `diary.html` with Çağrı's `diary.js` drawing the cards, using the mock.
+
+| Case | Expected | Result |
+|---|---|---|
+| Open Arrival for editing | "Edit movie", all six fields filled, unlocked | Pass |
+| Change rating to 10 and the note, save | Still 1 row, same id, new rating and note, back to diary with flash | Pass |
+| Unknown id | Not-found message, fields locked | Pass |
+| `getEntry` fails | Load error message | Pass |
+| `updateEntry` fails | Error message, typed note kept, stored note unchanged, no navigation | Pass |
+| Delete → Keep movie | Nothing deleted, card stays | Pass |
+| Delete fails | Card stays, error message | Pass |
+| Delete → Delete movie (clicked twice) | One delete, card removed, "1 film logged", "Movie deleted." | Pass |
+| Delete the last card | "0 films logged", `#diary-empty` shown | Pass |
+
+Open: `diary.js` still draws its own sample entries. Until it reads `listEntries()` from `js/data.js`, Edit and Delete on those sample cards report "not in your diary" / "not deleted" in a real browser, because the samples are not in the data layer.
