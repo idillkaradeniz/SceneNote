@@ -165,3 +165,55 @@ On `recommendations.html` the module loads the diary with `listEntries()` from `
 | All four Sci-Fi logged, Arrival 9 | Empty state | Pass |
 | `"  aRRival "` (2016) logged | Treated as Arrival | Pass |
 | Diary fails to load | Error state | Pass |
+
+## 5. Search and genre filter (`js/search.js`)
+
+### Rule
+
+- Title search is partial and ignores case and spaces around the query: `ARR` finds Arrival.
+- Genre filter is an exact match; `""` (All genres) shows every genre.
+- Both conditions apply together. Notes are not searched, but every found entry keeps its note.
+- Filtering returns a new array and never changes the diary list.
+
+### Functions
+
+| Function | Purpose |
+|---|---|
+| `filterEntries(entries, { query, genre })` | Entries matching both conditions |
+| `isFiltering(criteria)` | `true` when a query or genre is set |
+| `noResultsText(criteria)` | Text for `#no-results-text`, e.g. No Drama films in your diary match “ARR”. |
+| `attachDiaryFilters(document, onChange)` | Calls `onChange({ query, genre })` on typing, genre change, Enter and both "Clear filters" buttons; returns a function that removes the listeners |
+| `readFilters(document)`, `clearFilters(document)` | Read or reset `#search-input` and `#genre-filter` |
+
+### Connection to `js/diary.js` (Çağrı)
+
+`diary.js` keeps the full list from `listEntries()` and redraws the cards on every change:
+
+```js
+import { attachDiaryFilters, filterEntries, noResultsText } from "./search.js";
+
+attachDiaryFilters(document, (criteria) => {
+  const visible = filterEntries(allEntries, criteria);
+  renderCards(visible);
+  if (allEntries.length > 0 && visible.length === 0) {
+    document.querySelector("#no-results-text").textContent = noResultsText(criteria);
+    // show #diary-no-results
+  }
+});
+```
+
+`#diary-empty` is for an empty diary; `#diary-no-results` is for a search with no matches.
+
+### Acceptance check (day 06)
+
+`node --test` runs 10 search tests. The listeners were also checked on `diary.html` with jsdom.
+
+| Diary: Arrival (Sci-Fi), Whiplash (Drama) | Expected | Result |
+|---|---|---|
+| Empty query, All genres | Arrival, Whiplash | Pass |
+| `ARR`, All genres | Arrival | Pass |
+| `ARR` + Sci-Fi | Arrival | Pass |
+| `ARR` + Drama | No results | Pass |
+| Clear filters (toolbar and no-results button) | Fields reset, Arrival, Whiplash | Pass |
+| Diary list after filtering | Unchanged | Pass |
+| Found Arrival | Note is still "Thoughtful sci-fi, memorable ending." | Pass |
