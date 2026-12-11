@@ -106,10 +106,9 @@ export function validateMovieFields(raw, { today = todayString() } = {}) {
 // ---- DOM helpers ----
 
 export function readMovieForm(form) {
-  const data = new FormData(form);
   const raw = {};
   for (const name of FIELD_NAMES) {
-    raw[name] = data.get(name) ?? "";
+    raw[name] = form.elements.namedItem(name)?.value ?? "";
   }
   return raw;
 }
@@ -143,16 +142,67 @@ export function showFormErrors(form, errors) {
 }
 
 // Validates on submit. onValid(fields) is called only when every field is valid,
-// so an invalid form never reaches the save call.
+// so an invalid form never reaches the save call. While an async onValid is still
+// running, further submits are ignored, so one click saves one entry.
 export function attachMovieForm(form, onValid) {
-  form.addEventListener("submit", (event) => {
+  let busy = false;
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (busy) return;
     const result = validateMovieFields(readMovieForm(form));
     if (!result.ok) {
       showFormErrors(form, result.errors);
       return;
     }
     clearFormErrors(form);
-    onValid(result.fields);
+    busy = true;
+    try {
+      await onValid(result.fields);
+    } finally {
+      busy = false;
+    }
+  });
+}
+
+// ---- Page (movie.html) ----
+
+export const FLASH_KEY = "sn:flash";
+export const SAVE_ERROR_TEXT = "Movie not saved. Check your connection and try again.";
+
+export function showMessage(element, text, tone) {
+  element.textContent = text;
+  element.dataset.tone = tone;
+  element.hidden = false;
+}
+
+// createEntry: async (fields) => entry; rejects when the save fails.
+// navigate: (url) => void. storage: sessionStorage-like object for the flash message.
+export function initMovieFormPage(doc, { createEntry, navigate, storage }) {
+  const form = doc.querySelector("#movie-form");
+  const fieldset = doc.querySelector("#movie-fields");
+  const message = doc.querySelector("#form-message");
+
+  attachMovieForm(form, async (fields) => {
+    message.hidden = true;
+    fieldset.disabled = true;
+    try {
+      await createEntry(fields);
+    } catch (error) {
+      console.error("SceneNote: movie not saved", error);
+      fieldset.disabled = false;
+      showMessage(message, SAVE_ERROR_TEXT, "error");
+      return;
+    }
+    storage.setItem(FLASH_KEY, JSON.stringify({ text: "Movie saved.", tone: "success" }));
+    navigate("diary.html");
+  });
+}
+
+if (typeof document !== "undefined" && document.body?.dataset.page === "movie") {
+  const { createEntry } = await import("./data.js");
+  initMovieFormPage(document, {
+    createEntry,
+    navigate: (url) => window.location.assign(url),
+    storage: window.sessionStorage,
   });
 }
