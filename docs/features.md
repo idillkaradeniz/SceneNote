@@ -140,7 +140,7 @@ The Sci-Fi group is Arrival, Moon, Contact and Gattaca, so after Arrival is logg
 | `describeRecommendations(result)` | `{ heading, reason }` for `#rec-heading` and `#rec-reason` |
 | `initRecommendationsPage(document, loadEntries)` | Shows loading, then the list, the empty state or the error state |
 
-On `recommendations.html` the module loads the diary with `listEntries()` from `js/entries.js`. Until that file exists, the page shows the error state (`#rec-error`).
+On `recommendations.html` the module loads the diary with `listEntries()` from `js/data.js` (see section 6).
 
 ### Page text
 
@@ -217,3 +217,39 @@ attachDiaryFilters(document, (criteria) => {
 | Clear filters (toolbar and no-results button) | Fields reset, Arrival, Whiplash | Pass |
 | Diary list after filtering | Unchanged | Pass |
 | Found Arrival | Note is still "Thoughtful sci-fi, memorable ending." | Pass |
+
+## 6. Data layer and saving a movie
+
+### `js/data.js` (temporary)
+
+`form.js`, `recommendations.js` and `diary-actions.js` import the data functions from `js/data.js` only.
+Until `js/entries.js` (Supabase) is in the repo, `data.js` re-exports `js/entries-mock.js`, which follows the same contract but keeps entries in this browser's `localStorage` (`sn:mock-entries`).
+
+When `entries.js` lands, change the one line in `data.js` to:
+
+```js
+export { listEntries, getEntry, createEntry, updateEntry, deleteEntry } from "./entries.js";
+```
+
+To try a failed save with the mock, run `localStorage.setItem("sn:mock-fail", "create")` in the browser console (also `update`, `delete`, `list`, `get`); remove it with `localStorage.removeItem("sn:mock-fail")`.
+
+### Saving (`movie.html`, add mode)
+
+1. Submit → validate. Invalid: show the errors, no save call.
+2. Valid: hide `#form-message`, disable `#movie-fields`, call `createEntry(fields)`. Further submits are ignored until it finishes.
+3. Success: write `{ text: "Movie saved.", tone: "success" }` to `sessionStorage["sn:flash"]` and go to `diary.html`.
+4. Failure: enable the fields again, keep everything the user typed, show "Movie not saved. Check your connection and try again." in `#form-message` with `data-tone="error"`.
+
+### Acceptance check (day 04)
+
+Checked by loading `movie.html` with jsdom and the mock (`node --test` also runs 6 mock tests).
+
+| Case | Expected | Result |
+|---|---|---|
+| Blank title, rating 8.5 | Both errors shown, focus on title, no save call | Pass |
+| Valid Arrival, submit pressed 3 times | 1 save call, 1 stored entry, fields locked while saving | Pass |
+| Saved entry | Arrival, 2016, Sci-Fi, 2026-10-14, 9 (number), note kept | Pass |
+| After success | Flash "Movie saved." set, navigates to `diary.html` | Pass |
+| Save fails | No entry, no flash, no navigation, error message shown, fields unlocked, typed text kept | Pass |
+
+Open: the diary page still shows `diary.js` sample entries, so a saved movie appears on a card only after `diary.js` reads from `data.js`. Not yet run in a real browser.
