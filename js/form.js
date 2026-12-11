@@ -175,18 +175,53 @@ export function showMessage(element, text, tone) {
   element.hidden = false;
 }
 
-// createEntry: async (fields) => entry; rejects when the save fails.
+export const NOT_FOUND_TEXT = "This movie isn’t in your diary. It may have been deleted.";
+export const LOAD_ERROR_TEXT = "This movie didn’t load. Check your connection and reload the page.";
+
+export function fillMovieForm(form, entry) {
+  for (const name of FIELD_NAMES) {
+    const input = form.elements.namedItem(name);
+    if (input) input.value = entry[name] ?? "";
+  }
+}
+
+// Add mode without entryId, edit mode with it (movie.html?id=<id>).
+// data: { getEntry, createEntry, updateEntry } with the contract in docs/features.md.
 // navigate: (url) => void. storage: sessionStorage-like object for the flash message.
-export function initMovieFormPage(doc, { createEntry, navigate, storage }) {
+export async function initMovieFormPage(doc, { entryId = null, getEntry, createEntry, updateEntry, navigate, storage }) {
   const form = doc.querySelector("#movie-form");
   const fieldset = doc.querySelector("#movie-fields");
   const message = doc.querySelector("#form-message");
+
+  if (entryId) {
+    doc.querySelector("#form-title").textContent = "Edit movie";
+    doc.title = "Edit movie · SceneNote";
+    fieldset.disabled = true;
+    let entry;
+    try {
+      entry = await getEntry(entryId);
+    } catch (error) {
+      console.error("SceneNote: movie not loaded", error);
+      showMessage(message, LOAD_ERROR_TEXT, "error");
+      return;
+    }
+    if (!entry) {
+      showMessage(message, NOT_FOUND_TEXT, "error");
+      return;
+    }
+    fillMovieForm(form, entry);
+    fieldset.disabled = false;
+  }
 
   attachMovieForm(form, async (fields) => {
     message.hidden = true;
     fieldset.disabled = true;
     try {
-      await createEntry(fields);
+      if (entryId) {
+        await updateEntry(entryId, fields);
+      } else {
+        await createEntry(fields);
+      }
     } catch (error) {
       console.error("SceneNote: movie not saved", error);
       fieldset.disabled = false;
@@ -199,9 +234,12 @@ export function initMovieFormPage(doc, { createEntry, navigate, storage }) {
 }
 
 if (typeof document !== "undefined" && document.body?.dataset.page === "movie") {
-  const { createEntry } = await import("./data.js");
-  initMovieFormPage(document, {
+  const { getEntry, createEntry, updateEntry } = await import("./data.js");
+  await initMovieFormPage(document, {
+    entryId: new URLSearchParams(window.location.search).get("id"),
+    getEntry,
     createEntry,
+    updateEntry,
     navigate: (url) => window.location.assign(url),
     storage: window.sessionStorage,
   });
