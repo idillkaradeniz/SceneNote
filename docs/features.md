@@ -120,3 +120,48 @@ The Sci-Fi group is Arrival, Moon, Contact and Gattaca, so after Arrival is logg
 | Catalog genres equal the 9 genre options in the UI | Yes |
 | No duplicate `movieKey` in the catalog | Yes |
 | Every default pick exists in the catalog | Yes |
+
+## 4. Recommendations (`js/recommendations.js`)
+
+### Rule
+
+1. Take diary entries rated 8–10.
+2. Count them per genre. The genre with the most entries wins; on a tie, the genre that appears first in the catalog wins.
+3. Suggest up to 3 catalog movies of that genre that are not in the diary, in catalog order.
+4. With no entry rated 8 or higher, suggest the first 3 unwatched `DEFAULT_PICKS`.
+5. If no candidate is left, show the empty state (`#rec-empty`).
+
+### Functions
+
+| Function | Returns |
+|---|---|
+| `getRecommendations(entries)` | `{ genre, movies }`; `genre` is `null` when default picks are used, `movies` has 0–3 catalog movies |
+| `topRatedGenre(entries)` | Winning genre or `null` |
+| `describeRecommendations(result)` | `{ heading, reason }` for `#rec-heading` and `#rec-reason` |
+| `initRecommendationsPage(document, loadEntries)` | Shows loading, then the list, the empty state or the error state |
+
+On `recommendations.html` the module loads the diary with `listEntries()` from `js/entries.js`. Until that file exists, the page shows the error state (`#rec-error`).
+
+### Page text
+
+| Case | `#rec-heading` | `#rec-reason` |
+|---|---|---|
+| A genre has ratings of 8+ | Picked for you | Because you rated Sci-Fi highly. |
+| No rating of 8+ | Start with these | You haven’t rated a movie 8 or higher yet. |
+
+### Acceptance check (day 07)
+
+`node --test` runs 13 recommendation tests. The page rendering was also checked by loading `recommendations.html` with jsdom.
+
+| Diary | Expected | Result |
+|---|---|---|
+| Arrival 9 only | Sci-Fi: Moon, Contact, Gattaca | Pass |
+| Empty | Defaults: The Shawshank Redemption, Spirited Away, The Grand Budapest Hotel | Pass |
+| Arrival 7 | Defaults (7 does not count) | Pass |
+| Arrival 8 | Sci-Fi | Pass |
+| Whiplash 8 + Arrival 9 (tie) | Sci-Fi (first in catalog) | Pass |
+| Spirited Away 6 (a default pick) | Shawshank, Grand Budapest, Mad Max (Spirited Away skipped) | Pass |
+| Arrival, Moon, Contact logged, Arrival 9 | Gattaca only | Pass |
+| All four Sci-Fi logged, Arrival 9 | Empty state | Pass |
+| `"  aRRival "` (2016) logged | Treated as Arrival | Pass |
+| Diary fails to load | Error state | Pass |
