@@ -124,7 +124,7 @@ export async function initRecommendationsPage(doc, loadEntries) {
 
 if (typeof document !== "undefined" && document.body?.dataset.page === "recommendations") {
   initRecommendationsPage(document, async () => {
-    const { listEntries } = await import("./entries.js");
+    const { listEntries } = await import("./data.js");
     return listEntries();
   });
 }
