@@ -55,6 +55,12 @@ const CATALOG_ITEMS = [
   { title: "The Dark Knight", release_year: 2008, genre: "Action" },
   { title: "John Wick", release_year: 2014, genre: "Action" },
   { title: "Die Hard", release_year: 1988, genre: "Action" },
+
+  // Documentary
+  { title: "Free Solo", release_year: 2018, genre: "Documentary" },
+  { title: "Jiro Dreams of Sushi", release_year: 2011, genre: "Documentary" },
+  { title: "Man on Wire", release_year: 2008, genre: "Documentary" },
+  { title: "My Octopus Teacher", release_year: 2020, genre: "Documentary" },
 ];
 
 export const CATALOG = Object.freeze(CATALOG_ITEMS.map((movie) => Object.freeze(movie)));

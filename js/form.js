@@ -1,23 +1,17 @@
 // SceneNote movie form: reading and validating the Add / Edit Movie form.
 //
-// Expected form markup (input names match the movie_entries columns):
-//   <form id="movie-form" novalidate>
-//     <input  name="title">
-//     <input  name="release_year" type="number">
-//     <select name="genre">            (options built with fillGenreOptions)
-//     <input  name="watched_on"   type="date">
-//     <input  name="rating"       type="number" min="1" max="10" step="1">
-//     <textarea name="note">
-//   </form>
-// Each field may have an error element: <div class="invalid-feedback" data-error-for="title"></div>
+// Markup is defined in movie.html (selectors: docs/ui.md).
+// Input names match the movie_entries columns: title, release_year, genre,
+// watched_on, rating, note. Each field has an error element with the id
+// "<field>-error", e.g. <div id="title-error" class="invalid-feedback"></div>.
 
-import { GENRES, isValidGenre } from "./catalog.js";
+import { isValidGenre } from "./catalog.js";
 
 export const FIELD_NAMES = ["title", "release_year", "genre", "watched_on", "rating", "note"];
 
 export const MIN_RELEASE_YEAR = 1888;
 export const TITLE_MAX_LENGTH = 200;
-export const NOTE_MAX_LENGTH = 500;
+export const NOTE_MAX_LENGTH = 280;
 
 // Today's date in the user's local time zone, as YYYY-MM-DD.
 export function todayString(now = new Date()) {
@@ -111,13 +105,6 @@ export function validateMovieFields(raw, { today = todayString() } = {}) {
 
 // ---- DOM helpers ----
 
-export function fillGenreOptions(select, placeholder = "Choose a genre") {
-  select.replaceChildren(new Option(placeholder, ""));
-  for (const genre of GENRES) {
-    select.append(new Option(genre, genre));
-  }
-}
-
 export function readMovieForm(form) {
   const data = new FormData(form);
   const raw = {};
@@ -134,7 +121,7 @@ export function clearFormErrors(form) {
       input.classList.remove("is-invalid");
       input.removeAttribute("aria-invalid");
     }
-    const message = form.querySelector(`[data-error-for="${name}"]`);
+    const message = form.querySelector(`#${name}-error`);
     if (message) message.textContent = "";
   }
 }
@@ -149,7 +136,7 @@ export function showFormErrors(form, errors) {
       input.setAttribute("aria-invalid", "true");
       firstInvalid ??= input;
     }
-    const message = form.querySelector(`[data-error-for="${name}"]`);
+    const message = form.querySelector(`#${name}-error`);
     if (message) message.textContent = text;
   }
   firstInvalid?.focus();

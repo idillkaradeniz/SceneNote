@@ -85,8 +85,8 @@ test("watch date must be real, not in the future", () => {
 
 test("overlong title and note are rejected", () => {
   assert.ok(check({ title: "x".repeat(201) }).errors.title);
-  assert.ok(check({ note: "x".repeat(501) }).errors.note);
-  assert.equal(check({ note: "x".repeat(500) }).ok, true);
+  assert.ok(check({ note: "x".repeat(281) }).errors.note);
+  assert.equal(check({ note: "x".repeat(280) }).ok, true);
 });
 
 test("all errors are reported together", () => {
