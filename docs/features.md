@@ -54,18 +54,12 @@ Form input → saved entry → movie card:
 
 ## 2. Movie form validation (`js/form.js`)
 
-### Markup the form expects
+### Markup
 
-Input `name` attributes match the `movie_entries` columns. The form uses `novalidate` so JavaScript shows the messages.
-
-| Field | Element | Error element |
-|---|---|---|
-| Title | `<input name="title">` | `<div class="invalid-feedback" data-error-for="title">` |
-| Release year | `<input name="release_year" type="number">` | `data-error-for="release_year"` |
-| Genre | `<select name="genre">`, options from `fillGenreOptions(select)` | `data-error-for="genre"` |
-| Date watched | `<input name="watched_on" type="date">` | `data-error-for="watched_on"` |
-| Rating | `<input name="rating" type="number" min="1" max="10" step="1">` | `data-error-for="rating"` |
-| Note | `<textarea name="note">` | `data-error-for="note"` |
+The form is `#movie-form` in `movie.html`; its selectors are owned by Çağrı and listed in `docs/ui.md`.
+Input names match the `movie_entries` columns: `title`, `release_year`, `genre`, `watched_on`, `rating`, `note`.
+Each field's error text goes into `#<field>-error` (for example `#title-error`).
+The genre options are static in the HTML and use the same spelling as `GENRES` (checked by `tests/catalog.test.js`).
 
 Invalid inputs get Bootstrap's `is-invalid` class and `aria-invalid="true"`, and the first invalid input receives focus.
 
@@ -78,7 +72,7 @@ Invalid inputs get Bootstrap's `is-invalid` class and `aria-invalid="true"`, and
 | `genre` | One value from `GENRES` | Choose a genre from the list. |
 | `watched_on` | Real `YYYY-MM-DD` date, not in the future, not before the release year | Enter a valid date. / The watch date cannot be in the future. |
 | `rating` | Whole number 1–10 | Rating must be a whole number from 1 to 10. |
-| `note` | Optional, trimmed, at most 500 characters | Note must be 500 characters or fewer. |
+| `note` | Optional, trimmed, at most 280 characters | Note must be 280 characters or fewer. |
 
 All errors are reported together. `validateMovieFields(raw)` returns `{ ok: true, fields }` with `release_year` and `rating` as numbers, or `{ ok: false, errors }`.
 
@@ -100,8 +94,8 @@ Run `node --test` from the project root.
 
 | Export | Purpose |
 |---|---|
-| `CATALOG` | Fixed list of 32 movies (`title`, `release_year`, `genre`), 4 per genre |
-| `GENRES` | Genres in first-appearance order: Sci-Fi, Drama, Comedy, Thriller, Animation, Horror, Romance, Action |
+| `CATALOG` | Fixed list of 36 movies (`title`, `release_year`, `genre`), 4 per genre |
+| `GENRES` | Genres in first-appearance order: Sci-Fi, Drama, Comedy, Thriller, Animation, Horror, Romance, Action, Documentary |
 | `DEFAULT_PICKS` | Ordered fallback list used when there is no high rating |
 | `isValidGenre(genre)` | `true` only for a value in `GENRES` |
 | `movieKey(title, year)` | Identity used to check whether a movie is already in the diary |
@@ -111,7 +105,7 @@ The Sci-Fi group is Arrival, Moon, Contact and Gattaca, so after Arrival is logg
 
 ### Decisions
 
-- **One genre spelling.** The form's genre options are built from `GENRES`. The value stored in the diary is the same string as in the catalog (`Sci-Fi`, not `Science fiction`).
+- **One genre spelling.** The genre options in `movie.html` and `diary.html` use the same strings as `GENRES` (`Sci-Fi`, not `Science fiction`). `tests/catalog.test.js` fails if the two lists drift apart.
 - **Already watched.** A catalog movie counts as watched when a diary entry has the same trimmed, lower-case title and the same release year: `movieKey("  arrival ", 2016) === movieKey("Arrival", 2016)`.
 - **Tie between genres.** If two genres have the same number of entries rated 8–10, the genre that appears first in the catalog wins.
 - **Default picks.** With no entry rated 8 or higher, the first three unwatched movies from `DEFAULT_PICKS` are shown: The Shawshank Redemption, Spirited Away, The Grand Budapest Hotel, Mad Max: Fury Road, Get Out.
@@ -123,6 +117,6 @@ The Sci-Fi group is Arrival, Moon, Contact and Gattaca, so after Arrival is logg
 | Check | Expected |
 |---|---|
 | Arrival (2016) is in the diary, Sci-Fi movies not watched | Moon, Contact, Gattaca |
-| Every genre in the catalog is in `GENRES` and vice versa | Yes |
+| Catalog genres equal the 9 genre options in the UI | Yes |
 | No duplicate `movieKey` in the catalog | Yes |
 | Every default pick exists in the catalog | Yes |
