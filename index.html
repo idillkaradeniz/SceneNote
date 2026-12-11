@@ -91,7 +91,10 @@
                   <label class="form-label" for="signin-password">Password</label>
                   <input class="form-control" id="signin-password" name="password" type="password" autocomplete="current-password" required>
                 </div>
-                <button class="btn btn-primary w-100" type="submit">Sign in</button>
+                <button id="signin-submit" class="btn btn-primary w-100 sn-submit" type="submit">
+                  <span class="sn-submit-idle">Sign in</span>
+                  <span class="sn-submit-busy"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span>Signing in…</span>
+                </button>
               </fieldset>
             </form>
           </div>
@@ -110,7 +113,10 @@
                   <input class="form-control" id="signup-password" name="password" type="password" autocomplete="new-password" minlength="6" required aria-describedby="signup-password-help">
                   <div id="signup-password-help" class="form-text">At least 6 characters.</div>
                 </div>
-                <button class="btn btn-primary w-100" type="submit">Create account</button>
+                <button id="signup-submit" class="btn btn-primary w-100 sn-submit" type="submit">
+                  <span class="sn-submit-idle">Create account</span>
+                  <span class="sn-submit-busy"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span>Creating account…</span>
+                </button>
               </fieldset>
             </form>
           </div>
