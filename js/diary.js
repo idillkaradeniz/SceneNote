@@ -1,9 +1,10 @@
 // SceneNote · diary.js — owner: Çağrı. Draws My Diary from #entry-card-template.
-// Selectors and states are a contract: see docs/ui.md.
+// Selectors, states and session signals are a contract: see docs/ui.md.
 //
-// Day 3: entries come from SAMPLE_ENTRIES. Day 4 swaps loadEntries() for
-// listEntries() from ./entries.js (Cihad). Until then, ?preview=loading,
-// ?preview=empty and ?preview=error show each state on its own.
+// Entries come from listEntries() in ./entries.js (Cihad), once auth.js has
+// confirmed the session. While auth.js is not on the page and entries.js does
+// not exist yet, the board shows SAMPLE_ENTRIES; ?preview=loading,
+// ?preview=empty and ?preview=error then show each state on its own.
 
 // İdil's sample entry from docs/features.md, plus one entry without a note.
 const SAMPLE_ENTRIES = [
@@ -29,6 +30,8 @@ const STATE_IDS = {
 // The search toolbar only makes sense when there are entries to search.
 const STATES_WITH_FILTERS = new Set(['list', 'no-results']);
 
+const MESSAGE_TONES = new Set(['success', 'error', 'info']);
+
 // UTC so "2026-10-14" never shifts a day with the viewer's time zone.
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
@@ -45,6 +48,14 @@ export function countLabel(count) {
   return count === 1 ? '1 film logged' : `${count} films logged`;
 }
 
+/** Latest watch first; on the same day, the latest added first. ISO strings sort as text. */
+export function sortNewestFirst(entries) {
+  const text = (value) => String(value ?? '');
+  return [...entries].sort((a, b) =>
+    text(b.watched_on).localeCompare(text(a.watched_on))
+    || text(b.created_at).localeCompare(text(a.created_at)));
+}
+
 export function showState(name) {
   for (const [state, id] of Object.entries(STATE_IDS)) {
     document.getElementById(id).hidden = state !== name;
@@ -57,7 +68,7 @@ function buildCard(template, entry) {
   const item = template.content.firstElementChild.cloneNode(true);
   const card = item.querySelector('.ticket');
   card.dataset.entryId = entry.id;
-  card.dataset.genre = entry.genre;
+  card.dataset.genre = entry.genre ?? '';
 
   // A field can appear more than once (the title is repeated for screen readers).
   for (const field of ['rating', 'genre', 'title', 'release_year', 'note']) {
@@ -83,7 +94,19 @@ export function renderEntries(entries) {
   showState(entries.length > 0 ? 'list' : 'empty');
 }
 
-function loadEntries() {
+// ---------- Session and data ----------
+
+const authOnPage = () => document.querySelector('script[src$="auth.js"]') !== null;
+
+/** Resolves once auth.js has confirmed the session. The attribute covers a signal sent before we listened. */
+function sessionReady() {
+  if (!authOnPage() || document.body.dataset.session === 'ready') return Promise.resolve();
+  return new Promise((resolve) => {
+    document.addEventListener('sn:session-ready', () => resolve(), { once: true });
+  });
+}
+
+function sampleEntries() {
   const preview = new URLSearchParams(window.location.search).get('preview');
   if (preview === 'loading') return new Promise(() => {});
   if (preview === 'error') return Promise.reject(new Error('Preview: diary failed to load'));
@@ -91,18 +114,73 @@ function loadEntries() {
   return Promise.resolve(SAMPLE_ENTRIES);
 }
 
+/** Cihad's listEntries, or the sample loader while entries.js does not exist yet. */
+async function getListEntries() {
+  try {
+    const { listEntries } = await import('./entries.js');
+    if (typeof listEntries !== 'function') throw new TypeError('js/entries.js has no listEntries export');
+    return listEntries;
+  } catch (error) {
+    if (authOnPage()) throw error; // with real sign-in, a missing data module is a load error
+    console.info('SceneNote: js/entries.js is not ready, showing sample entries.');
+    return sampleEntries;
+  }
+}
+
+// Bumped by every load and by sign-out, so a late answer never draws over a newer state.
+let currentLoad = 0;
+
 async function loadDiary() {
+  const load = ++currentLoad;
   showState('loading');
   try {
-    renderEntries(await loadEntries());
+    await sessionReady();
+    const listEntries = await getListEntries();
+    const entries = await listEntries();
+    if (load !== currentLoad) return;
+    if (!Array.isArray(entries)) throw new TypeError('listEntries() must return an array');
+    renderEntries(sortNewestFirst(entries));
   } catch (error) {
+    if (load !== currentLoad) return;
     console.error('SceneNote: diary failed to load', error);
     showState('error');
   }
 }
 
+/** Removes the previous user's cards, count and message. */
+function clearDiary() {
+  currentLoad += 1;
+  document.getElementById('diary-list').replaceChildren();
+  document.getElementById('diary-count').textContent = '';
+  document.getElementById('diary-message').hidden = true;
+  showState('loading');
+}
+
+/** Shows, once, the message form.js leaves before sending the user back here. */
+function showFlash() {
+  let flash;
+  try {
+    const raw = sessionStorage.getItem('sn:flash');
+    sessionStorage.removeItem('sn:flash');
+    flash = JSON.parse(raw);
+  } catch {
+    return;
+  }
+  if (typeof flash?.text !== 'string' || flash.text.trim() === '') return;
+  const message = document.getElementById('diary-message');
+  message.textContent = flash.text;
+  message.dataset.tone = MESSAGE_TONES.has(flash.tone) ? flash.tone : 'info';
+  message.hidden = false;
+}
+
 // Guarded so the helpers above can be imported outside a browser.
 if (typeof document !== 'undefined') {
   document.getElementById('diary-retry').addEventListener('click', loadDiary);
+  document.addEventListener('sn:signed-out', clearDiary);
+  // Back/forward cache: never show cards kept from an earlier visit; ask again.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) { clearDiary(); loadDiary(); }
+  });
+  showFlash();
   loadDiary();
 }

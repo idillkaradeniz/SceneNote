@@ -76,6 +76,18 @@ Metin kuralları: eylem ile sonucu aynı kelimeyi kullanır (Save movie → "Mov
 sessionStorage.setItem('sn:flash', JSON.stringify({ text: 'Movie saved.', tone: 'success' }));
 ```
 
+### Oturum sinyalleri (Cihad · `auth.js`)
+
+Korunan sayfalardaki modüller oturumu bu sinyallerle öğrenir. Böylece kimse `auth.js`'i doğrudan içe aktarmak zorunda kalmaz.
+
+| Ne zaman | `auth.js` ne yapar |
+|---|---|
+| Korunan sayfada oturum doğrulanınca | Önce `document.body.dataset.session = 'ready'`, sonra `document.dispatchEvent(new Event('sn:session-ready'))` |
+| Çıkış başarılı olunca, yönlendirmeden önce | `document.dispatchEvent(new Event('sn:signed-out'))` |
+| Sayfa geri tuşuyla önbellekten açılınca (`pageshow` olayında `event.persisted`) | Oturumu yeniden kontrol eder, oturum yoksa `index.html`'e gönderir |
+
+Öznitelik, olay diğer modüller dinlemeye başlamadan gelirse kaybolmasın diye vardır. Oturum yoksa ikisini de yapma, doğrudan yönlendir.
+
 ## Ekran seçicileri
 
 ### `index.html` · Sign in / Create account (Cihad)
@@ -137,7 +149,9 @@ Giriş başarılıysa mesaj gösterme, doğrudan `diary.html`'e yönlendir.
 
 Durumları `diary.js` yönetir. Sayfa `#diary-loading` açık olarak gelir. Kayıtlar gelince ya kartlar (`#diary-list`) ya da `#diary-empty` görünür. Okuma başarısız olursa `#diary-error` görünür, `#diary-retry` yeniden dener. Arama çubuğu (`#diary-filters`) yalnız kartlar ya da `#diary-no-results` görünürken açıktır. Yükleniyor, hata ve boş günlük durumlarında gizlidir.
 
-`js/entries.js` gelene kadar (gün 4) pano örnek kayıtları gösterir. Durumların her biri adresle tek başına açılabilir: `diary.html?preview=loading`, `?preview=empty`, `?preview=error`.
+`diary.js` önce `sn:session-ready` sinyalini bekler, sonra `listEntries()`'i çağırır. Kayıtları izleme tarihine göre yeniden eskiye sıralar, aynı gün eklenenlerde son ekleneni öne alır. Bu yüzden `listEntries()`'in sırası önemli değil. `sn:signed-out` gelince kartları, sayacı ve mesajı siler. Geri tuşuyla önbellekten açılan pano listeyi yeniden ister. Geç gelen bir yanıt, çıkıştan sonra kart çizmez.
+
+Sayfada `js/auth.js` yokken ve `js/entries.js` henüz yokken pano örnek kayıtları gösterir. Bu modda durumların her biri adresle tek başına açılabilir: `diary.html?preview=loading`, `?preview=empty`, `?preview=error`. `auth.js` sayfadayken `entries.js` yüklenemezse örnek veri değil hata durumu görünür.
 
 Kart yapısı (`#entry-card-template` içinden çoğaltılır):
 
@@ -199,7 +213,7 @@ Yeni tür eklemek için bu listeyi, iki `<select>`'i ve `css/app.css` içindeki 
 
 ## Veri arayüzü (Cihad · `js/entries.js`)
 
-Ekip planındaki sözleşme. Tümü asenkron.
+Ekip planındaki sözleşme. Tümü asenkron ve adlandırılmış dışa aktarımdır (`export async function listEntries() { … }`). `diary.js` modülü `import('./entries.js')` ile yükler.
 
 | İşlev | Sonuç |
 |---|---|
