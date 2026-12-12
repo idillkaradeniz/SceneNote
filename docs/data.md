@@ -1,6 +1,6 @@
 # SceneNote · Veri ve oturum sözleşmesi
 
-Sahibi: Cihad · Son güncelleme: 11 Aralık 2026
+Sahibi: Cihad · Son güncelleme: 12 Aralık 2026
 
 Bu belge `movie_entries` tablosunu, erişim kurallarını (RLS), oturum modülünü ve diğer modüllerin kullandığı veri arayüzünü tanımlar. Ekran seçicileri için `docs/ui.md`, form ve öneri kuralları için `docs/features.md` geçerlidir.
 
@@ -13,7 +13,7 @@ Bu belge `movie_entries` tablosunu, erişim kurallarını (RLS), oturum modülü
 | `js/config.js` | Supabase proje URL'si ve yayınlanabilir (publishable / anon) anahtar |
 | `js/client.js` | Tek Supabase istemcisi (`getClient()`) |
 | `js/auth.js` | Kayıt, giriş, çıkış, korunan sayfa kontrolü, üst çubuktaki e-posta |
-| `js/entries.js` | Veri arayüzü (gün 4–5). Gelene kadar `js/data.js` sahte depoyu (`entries-mock.js`) kullanır. |
+| `js/entries.js` | Veri arayüzü. Gün 4: `listEntries`, `getEntry`, `createEntry`. Gün 5: `updateEntry`, `deleteEntry`. Beşi de tamamlanınca `js/data.js` bu dosyaya geçer, o zamana kadar sahte depoyu (`entries-mock.js`) kullanır. |
 
 ## `movie_entries` tablosu
 
@@ -51,7 +51,11 @@ Diğer modüller bu işlevleri `js/data.js` üzerinden içe aktarır. Tümü ase
 | `updateEntry(id, fields)` | Güncel kayıt | Kayıt yoksa ya da başkasınınsa hata fırlatır |
 | `deleteEntry(id)` | `undefined` | Kayıt yoksa ya da başkasınınsa hata fırlatır |
 
-`fields` yalnız `title`, `release_year`, `genre`, `watched_on`, `rating`, `note` içerir. Fazladan gelen alanlar (örneğin `user_id`) gönderilmez. `release_year` ve `rating` sayıdır.
+`fields` yalnız `title`, `release_year`, `genre`, `watched_on`, `rating`, `note` içerir. Fazladan gelen alanlar (örneğin `user_id`, `id`) atılır. `user_id` her zaman etkin oturumdan eklenir. Boş not `null` olarak kaydedilir. `release_year` ve `rating` sayıdır.
+
+Hatalar `DataError` olarak fırlatılır. Asıl Supabase hatası `error.cause`, kodu `error.code` içindedir. Oturum yoksa `code` değeri `not_signed_in` olur ve sorgu hiç gönderilmez. Kimlik geçerli bir uuid değilse (`movie.html?id=abc`) `getEntry` sorgu göndermeden `null` döner.
+
+Sorgular RLS'ye ek olarak `user_id = oturumdaki kullanıcı` filtresiyle gönderilir. Böylece `(user_id, created_at)` indeksi kullanılır ve kod tek başına RLS'ye güvenmez.
 
 ## Oturum modülü (`js/auth.js`)
 
@@ -81,4 +85,6 @@ Parola, test hesabı bilgisi ve token repoya yazılmaz.
 | 11 Aralık | `node --test`: 20 oturum testi (mesajlar, yönlendirme, form kilidi, çıkış, önizleme modu) ve ekibin 49 testi | Node 24 | 69/69 geçti |
 | 11 Aralık | `supabase/tests/rls_check.sql`: A ve B hesapları, oturumsuz istemci, alan kısıtları | Docker `postgres:17` + `supabase/tests/local_auth_stub.sql` | Geçti ("RLS check passed"). RLS kapatılınca ve ekleme kuralı gevşetilince test hatayı yakaladı. |
 | — | Dört sayfanın tarayıcıda açılması, konsolda hata olmaması | Tarayıcı | **Bekliyor:** elle denenecek |
+| 12 Aralık | `node --test`: 14 veri testi (sorgu biçimi, oturumdan `user_id`, başkasının kaydı için `null`, hata ve boş sonuç) | Node 24 | 83/83 geçti |
+| — | A adına Arrival ekleme, yenileme sonrası okuma; B ile A'nın kimliğiyle okuma ve değiştirme | Supabase, iki tarayıcı profili | **Bekliyor:** `js/config.js` doldurulunca. Aynı kurallar `rls_check.sql` ile Postgres'te geçti. |
 | — | Gerçek Supabase projesinde kayıt, giriş, çıkış | Supabase | **Bekliyor:** proje URL'si ve anahtar `js/config.js`'e girilince tekrarlanacak |
