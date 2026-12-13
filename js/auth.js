@@ -128,6 +128,18 @@ export async function initAuthPage(doc, { getClient: loadClient = getClient, nav
   }
 }
 
+// Session signals for the other page modules (docs/ui.md → Oturum sinyalleri).
+// The attribute is set first so a module that starts listening late still sees it.
+export function signalSessionReady(doc) {
+  if (doc.body) doc.body.dataset.session = "ready";
+  doc.dispatchEvent?.(new Event("sn:session-ready"));
+}
+
+export function signalSignedOut(doc) {
+  if (doc.body) delete doc.body.dataset.session;
+  doc.dispatchEvent?.(new Event("sn:signed-out"));
+}
+
 // diary.html, movie.html, recommendations.html (body[data-auth="required"])
 // Resolves to "signed-in", "signed-out" (redirected) or "preview" (js/config.js is empty).
 export async function initProtectedPage(doc, { getClient: loadClient = getClient, navigate, win, storage, log = console } = {}) {
@@ -137,6 +149,8 @@ export async function initProtectedPage(doc, { getClient: loadClient = getClient
   } catch (error) {
     if (error instanceof NotConfiguredError || error?.name === "NotConfiguredError") {
       log.warn("SceneNote preview mode: Supabase is not configured in js/config.js, so this page is not protected.");
+      // Let the page modules start; their data calls then fail with "not configured" instead of waiting forever.
+      signalSessionReady(doc);
       return "preview";
     }
     // The auth SDK could not load, so the session cannot be checked: send the user to sign in.
@@ -165,12 +179,16 @@ export async function initProtectedPage(doc, { getClient: loadClient = getClient
       await client.auth.signOut({ scope: "local" }).catch(() => {});
     }
     storage?.removeItem("sn:flash");
+    signalSignedOut(doc);
     navigate(SIGN_IN_PAGE);
   });
 
   // Signed out in another tab, or the session expired.
   client.auth.onAuthStateChange((event, current) => {
-    if (event === "SIGNED_OUT" || !current) navigate(SIGN_IN_PAGE);
+    if (event === "SIGNED_OUT" || !current) {
+      signalSignedOut(doc);
+      navigate(SIGN_IN_PAGE);
+    }
   });
 
   // Back button after sign out may show this page from the browser cache: check again.
@@ -180,6 +198,7 @@ export async function initProtectedPage(doc, { getClient: loadClient = getClient
     if (!again?.session) navigate(SIGN_IN_PAGE);
   });
 
+  signalSessionReady(doc);
   return "signed-in";
 }
 
