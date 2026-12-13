@@ -220,18 +220,19 @@ attachDiaryFilters(document, (criteria) => {
 
 ## 6. Data layer and saving a movie
 
-### `js/data.js` (temporary)
+### `js/data.js`
 
 `form.js`, `recommendations.js` and `diary-actions.js` import the data functions from `js/data.js` only.
-Until `js/entries.js` (Supabase) is in the repo, `data.js` re-exports `js/entries-mock.js`, which follows the same contract but keeps entries in this browser's `localStorage` (`sn:mock-entries`).
+Each function forwards to the function with the same name in `js/entries.js` (Supabase), so these pages use the same data as `diary.js`.
 
-When `entries.js` lands, change the one line in `data.js` to:
+| Function | Status (13 December) |
+|---|---|
+| `listEntries`, `getEntry`, `createEntry` | Supabase |
+| `updateEntry`, `deleteEntry` | Not in `entries.js` yet: rejects with `NotAvailableError`, nothing is written. Works without any change to `data.js` once `entries.js` exports it. |
 
-```js
-export { listEntries, getEntry, createEntry, updateEntry, deleteEntry } from "./entries.js";
-```
+Until then, saving an edit shows "Movie not saved…" and confirming a delete shows "Movie not deleted…".
 
-To try a failed save with the mock, run `localStorage.setItem("sn:mock-fail", "create")` in the browser console (also `update`, `delete`, `list`, `get`); remove it with `localStorage.removeItem("sn:mock-fail")`.
+`js/entries-mock.js` keeps the same contract in `localStorage` and is used by the tests. To try a failure there, set `localStorage.setItem("sn:mock-fail", "create")` (also `update`, `delete`, `list`, `get`).
 
 ### Saving (`movie.html`, add mode)
 
@@ -252,7 +253,7 @@ Checked by loading `movie.html` with jsdom and the mock (`node --test` also runs
 | After success | Flash "Movie saved." set, navigates to `diary.html` | Pass |
 | Save fails | No entry, no flash, no navigation, error message shown, fields unlocked, typed text kept | Pass |
 
-Open: the diary page still shows `diary.js` sample entries, so a saved movie appears on a card only after `diary.js` reads from `data.js`. Not yet run in a real browser.
+Not yet run in a real browser.
 
 ## 7. Edit and confirmed delete
 
@@ -288,4 +289,4 @@ Checked with jsdom on `movie.html`, and on `diary.html` with Çağrı's `diary.j
 | Delete → Delete movie (clicked twice) | One delete, card removed, "1 film logged", "Movie deleted." | Pass |
 | Delete the last card | "0 films logged", `#diary-empty` shown | Pass |
 
-Open: `diary.js` still draws its own sample entries. Until it reads `listEntries()` from `js/data.js`, Edit and Delete on those sample cards report "not in your diary" / "not deleted" in a real browser, because the samples are not in the data layer.
+Open: saving an edit and deleting need `updateEntry` / `deleteEntry` in `js/entries.js` (see section 6).
