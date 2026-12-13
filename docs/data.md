@@ -1,6 +1,6 @@
 # SceneNote · Veri ve oturum sözleşmesi
 
-Sahibi: Cihad · Son güncelleme: 12 Aralık 2026
+Sahibi: Cihad · Son güncelleme: 13 Aralık 2026
 
 Bu belge `movie_entries` tablosunu, erişim kurallarını (RLS), oturum modülünü ve diğer modüllerin kullandığı veri arayüzünü tanımlar. Ekran seçicileri için `docs/ui.md`, form ve öneri kuralları için `docs/features.md` geçerlidir.
 
@@ -86,5 +86,6 @@ Parola, test hesabı bilgisi ve token repoya yazılmaz.
 | 11 Aralık | `supabase/tests/rls_check.sql`: A ve B hesapları, oturumsuz istemci, alan kısıtları | Docker `postgres:17` + `supabase/tests/local_auth_stub.sql` | Geçti ("RLS check passed"). RLS kapatılınca ve ekleme kuralı gevşetilince test hatayı yakaladı. |
 | — | Dört sayfanın tarayıcıda açılması, konsolda hata olmaması | Tarayıcı | **Bekliyor:** elle denenecek |
 | 12 Aralık | `node --test`: 14 veri testi (sorgu biçimi, oturumdan `user_id`, başkasının kaydı için `null`, hata ve boş sonuç) | Node 24 | 83/83 geçti |
+| 13 Aralık | Canlı proje: oturumsuz istemciyle `movie_entries` okuma ve ekleme (REST) | Supabase | Reddedildi (`42501 permission denied`), beklenen sonuç. E-posta girişi açık, e-posta onayı açık. |
 | — | A adına Arrival ekleme, yenileme sonrası okuma; B ile A'nın kimliğiyle okuma ve değiştirme | Supabase, iki tarayıcı profili | **Bekliyor:** `js/config.js` doldurulunca. Aynı kurallar `rls_check.sql` ile Postgres'te geçti. |
 | — | Gerçek Supabase projesinde kayıt, giriş, çıkış | Supabase | **Bekliyor:** proje URL'si ve anahtar `js/config.js`'e girilince tekrarlanacak |
