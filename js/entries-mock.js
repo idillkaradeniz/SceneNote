@@ -1,4 +1,4 @@
-// TEMPORARY stand-in for js/entries.js (Supabase, Cihad) while it is not in the repo.
+// localStorage stand-in for js/entries.js (Supabase, Cihad), used by the tests.
 // Same functions and behaviour as the contract in docs/features.md, but entries are
 // kept in this browser's localStorage under "sn:mock-entries" and are not shared.
 //
