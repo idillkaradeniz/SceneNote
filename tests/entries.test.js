@@ -36,7 +36,7 @@ function fakeClient({ userId = USER_A, result = { data: null, error: null } } = 
       const builder = {
         then: (resolve, reject) => Promise.resolve(result).then(resolve, reject),
       };
-      for (const method of ["select", "insert", "eq", "order", "maybeSingle", "single"]) {
+      for (const method of ["select", "insert", "update", "delete", "eq", "order", "maybeSingle", "single"]) {
         builder[method] = (...args) => {
           calls.push([method, ...args]);
           return builder;
@@ -184,4 +184,74 @@ test("createEntry rejects when the database refuses the row", async () => {
 test("createEntry never reports success without a stored row", async () => {
   const client = fakeClient({ result: { data: null, error: null } });
   await assert.rejects(storeWith(client).createEntry(arrivalRow), DataError);
+});
+
+// ── updateEntry ────────────────────────────────────────────────────
+test("updateEntry changes only form fields of the user's own row and returns it", async () => {
+  const updated = { ...arrivalRow, rating: 7 };
+  const client = fakeClient({ result: { data: updated, error: null } });
+  const saved = await storeWith(client).updateEntry(ENTRY_ID, { rating: 7, user_id: "someone-else", created_at: "x" });
+  assert.deepEqual(saved, updated);
+  assert.deepEqual(client.queries[0], [
+    ["from", TABLE],
+    ["update", { rating: 7 }],
+    ["eq", "id", ENTRY_ID],
+    ["eq", "user_id", USER_A],
+    ["select", COLUMNS],
+    ["maybeSingle"],
+  ]);
+});
+
+test("updateEntry rejects when no row changed (missing or another user's entry)", async () => {
+  // RLS answers B's update of A's row with zero rows and no error.
+  const client = fakeClient({ result: { data: null, error: null } });
+  await assert.rejects(storeWith(client).updateEntry(ENTRY_ID, { rating: 1 }), (error) => error instanceof DataError && error.code === "not_found");
+});
+
+test("updateEntry rejects a bad id or empty changes without querying", async () => {
+  const client = fakeClient();
+  const store = storeWith(client);
+  await assert.rejects(store.updateEntry("abc", { rating: 5 }), (error) => error.code === "not_found");
+  await assert.rejects(store.updateEntry(ENTRY_ID, { user_id: USER_A }), (error) => error.code === "no_changes");
+  assert.equal(client.queries.length, 0);
+});
+
+test("updateEntry rejects on a database error", async () => {
+  const cause = { code: "23514", message: "check constraint" };
+  const client = fakeClient({ result: { data: null, error: cause } });
+  await assert.rejects(storeWith(client).updateEntry(ENTRY_ID, { rating: 11 }), (error) => error instanceof DataError && error.code === "23514");
+});
+
+// ── deleteEntry ────────────────────────────────────────────────────
+test("deleteEntry removes the user's own row and resolves with nothing", async () => {
+  const client = fakeClient({ result: { data: [{ id: ENTRY_ID }], error: null } });
+  assert.equal(await storeWith(client).deleteEntry(ENTRY_ID), undefined);
+  assert.deepEqual(client.queries[0], [
+    ["from", TABLE],
+    ["delete"],
+    ["eq", "id", ENTRY_ID],
+    ["eq", "user_id", USER_A],
+    ["select", "id"],
+  ]);
+});
+
+test("deleteEntry rejects when nothing was deleted (missing or another user's entry)", async () => {
+  const client = fakeClient({ result: { data: [], error: null } });
+  await assert.rejects(storeWith(client).deleteEntry(ENTRY_ID), (error) => error instanceof DataError && error.code === "not_found");
+});
+
+test("deleteEntry rejects a bad id without querying, and on a database error", async () => {
+  const client = fakeClient();
+  await assert.rejects(storeWith(client).deleteEntry("abc"), (error) => error.code === "not_found");
+  assert.equal(client.queries.length, 0);
+  const failing = fakeClient({ result: { data: null, error: { message: "Failed to fetch" } } });
+  await assert.rejects(storeWith(failing).deleteEntry(ENTRY_ID), DataError);
+});
+
+test("signed out: update and delete reject without querying", async () => {
+  const client = fakeClient({ userId: null });
+  const store = storeWith(client);
+  await assert.rejects(store.updateEntry(ENTRY_ID, { rating: 5 }), (error) => error.code === "not_signed_in");
+  await assert.rejects(store.deleteEntry(ENTRY_ID), (error) => error.code === "not_signed_in");
+  assert.equal(client.queries.length, 0);
 });

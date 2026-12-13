@@ -13,7 +13,7 @@ Bu belge `movie_entries` tablosunu, erişim kurallarını (RLS), oturum modülü
 | `js/config.js` | Supabase proje URL'si ve yayınlanabilir (publishable / anon) anahtar |
 | `js/client.js` | Tek Supabase istemcisi (`getClient()`) |
 | `js/auth.js` | Kayıt, giriş, çıkış, korunan sayfa kontrolü, üst çubuktaki e-posta |
-| `js/entries.js` | Veri arayüzü. Gün 4: `listEntries`, `getEntry`, `createEntry`. Gün 5: `updateEntry`, `deleteEntry`. Beşi de tamamlanınca `js/data.js` bu dosyaya geçer, o zamana kadar sahte depoyu (`entries-mock.js`) kullanır. |
+| `js/entries.js` | Veri arayüzünün beş işlevi. `js/data.js` (İdil) her işlevi aynı adla buraya yönlendirir. `entries-mock.js` yalnız testlerde kullanılır. |
 
 ## `movie_entries` tablosu
 
@@ -55,6 +55,8 @@ Diğer modüller bu işlevleri `js/data.js` üzerinden içe aktarır. Tümü ase
 
 Hatalar `DataError` olarak fırlatılır. Asıl Supabase hatası `error.cause`, kodu `error.code` içindedir. Oturum yoksa `code` değeri `not_signed_in` olur ve sorgu hiç gönderilmez. Kimlik geçerli bir uuid değilse (`movie.html?id=abc`) `getEntry` sorgu göndermeden `null` döner.
 
+`updateEntry` ve `deleteEntry` hiçbir satırı etkilemezse `code: "not_found"` ile hata fırlatır. B kullanıcısı A'nın kaydını değiştirmeye ya da silmeye çalıştığında veritabanı hata vermez, sıfır satır döner. Bu yüzden arayüz bunu asla başarılı kayıt olarak göstermez. `updateEntry`'ye form alanı içermeyen bir nesne verilirse `code: "no_changes"` ile hata fırlatır.
+
 Sorgular RLS'ye ek olarak `user_id = oturumdaki kullanıcı` filtresiyle gönderilir. Böylece `(user_id, created_at)` indeksi kullanılır ve kod tek başına RLS'ye güvenmez.
 
 ## Oturum modülü (`js/auth.js`)
@@ -65,6 +67,8 @@ Her sayfa `<script type="module" src="js/auth.js">` ile yükler.
 |---|---|
 | `index.html` (`data-page="auth"`) | Oturum varsa `diary.html`'e gönderir. Giriş başarılıysa `diary.html`'e gider. Kayıtta e-posta onayı gerekiyorsa onay mesajını gösterir, gerekmiyorsa doğrudan panoya gider. |
 | `data-auth="required"` olan sayfalar | Oturum yoksa `index.html`'e gönderir. `#nav-user-email`'e e-postayı yazar. `#sign-out` oturumu kapatıp `index.html`'e döner. Başka sekmede çıkış yapılırsa ya da sayfa geri tuşuyla önbellekten açılırsa yeniden kontrol eder. |
+
+Oturum sinyalleri (`docs/ui.md` → Oturum sinyalleri): Korunan sayfada oturum doğrulanınca `body[data-session="ready"]` yazılır ve `sn:session-ready` olayı gönderilir. Çıkışta (bu sekmede ya da başka sekmede) yönlendirmeden önce `sn:signed-out` gönderilir. Oturum yoksa sinyal gönderilmez, yalnız yönlendirilir. Önizleme modunda da `sn:session-ready` gönderilir. Böylece pano sonsuza kadar beklemez, veri çağrısı "not configured" hatasıyla hata durumunu gösterir.
 
 Kullanıcıya gösterilen mesajlar `docs/ui.md`'deki tabloyla aynıdır. Ek olarak, onaylanmamış hesapla giriş denenirse "Confirm your account from your email, then sign in." gösterilir. Supabase ayarları yapılmamışsa (`js/config.js` boş) formlar "SceneNote isn't connected to its database yet…" hatasını gösterir.
 
@@ -87,5 +91,6 @@ Parola, test hesabı bilgisi ve token repoya yazılmaz.
 | — | Dört sayfanın tarayıcıda açılması, konsolda hata olmaması | Tarayıcı | **Bekliyor:** elle denenecek |
 | 12 Aralık | `node --test`: 14 veri testi (sorgu biçimi, oturumdan `user_id`, başkasının kaydı için `null`, hata ve boş sonuç) | Node 24 | 83/83 geçti |
 | 13 Aralık | Canlı proje: oturumsuz istemciyle `movie_entries` okuma ve ekleme (REST) | Supabase | Reddedildi (`42501 permission denied`), beklenen sonuç. E-posta girişi açık, e-posta onayı açık. |
+| 13 Aralık | `node --test`: güncelleme/silme (8 test) ve oturum sinyalleri (5 test) | Node 24 | 99/99 geçti |
 | — | A adına Arrival ekleme, yenileme sonrası okuma; B ile A'nın kimliğiyle okuma ve değiştirme | Supabase, iki tarayıcı profili | **Bekliyor:** `js/config.js` doldurulunca. Aynı kurallar `rls_check.sql` ile Postgres'te geçti. |
 | — | Gerçek Supabase projesinde kayıt, giriş, çıkış | Supabase | **Bekliyor:** proje URL'si ve anahtar `js/config.js`'e girilince tekrarlanacak |
