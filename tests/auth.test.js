@@ -44,9 +44,16 @@ function fakeDoc({ signin = fakeForm("", ""), signup = fakeForm("", "") } = {}) 
     "sign-out": fakeElement(),
   };
   const tabs = [fakeElement(), fakeElement()];
+  const events = [];
   return {
     els,
     tabs,
+    events,
+    body: { dataset: {} },
+    dispatchEvent(event) {
+      events.push(event.type);
+      return true;
+    },
     getElementById: (id) => els[id] ?? null,
     querySelectorAll: (selector) => (selector === '[data-bs-toggle="pill"]' ? tabs : []),
   };
@@ -315,4 +322,47 @@ test("if the auth SDK cannot load, protected pages go to sign in", async () => {
 test("requireUser returns the signed-in user or throws", async () => {
   assert.equal((await requireUser(async () => fakeClient({ session: signedIn }))).id, "user-a");
   await assert.rejects(requireUser(async () => fakeClient()), /Not signed in/);
+});
+
+// ── session signals for diary.js (docs/ui.md → Oturum sinyalleri) ──
+test("a confirmed session sets data-session and sends sn:session-ready", async () => {
+  const doc = fakeDoc();
+  await initProtectedPage(doc, { getClient: async () => fakeClient({ session: signedIn }), navigate: () => {} });
+  assert.equal(doc.body.dataset.session, "ready");
+  assert.deepEqual(doc.events, ["sn:session-ready"]);
+});
+
+test("no session sends no signal, only the redirect", async () => {
+  const doc = fakeDoc();
+  await initProtectedPage(doc, { getClient: async () => fakeClient(), navigate: () => {} });
+  assert.equal(doc.body.dataset.session, undefined);
+  assert.deepEqual(doc.events, []);
+});
+
+test("sign out sends sn:signed-out before leaving the page", async () => {
+  const doc = fakeDoc();
+  const order = [];
+  await initProtectedPage(doc, {
+    getClient: async () => fakeClient({ session: signedIn }),
+    navigate: (p) => order.push(`navigate:${p}`),
+  });
+  doc.dispatchEvent = (event) => order.push(event.type);
+  await doc.els["sign-out"].fire("click");
+  assert.deepEqual(order, ["sn:signed-out", `navigate:${SIGN_IN_PAGE}`]);
+  assert.equal(doc.body.dataset.session, undefined);
+});
+
+test("sign out in another tab also sends sn:signed-out", async () => {
+  const doc = fakeDoc();
+  const client = fakeClient({ session: signedIn });
+  await initProtectedPage(doc, { getClient: async () => client, navigate: () => {} });
+  client.emit("SIGNED_OUT", null);
+  assert.deepEqual(doc.events, ["sn:session-ready", "sn:signed-out"]);
+});
+
+test("preview mode still lets the page modules start", async () => {
+  const doc = fakeDoc();
+  await initProtectedPage(doc, { getClient: notConfigured, navigate: () => {}, log: { warn() {} } });
+  assert.equal(doc.body.dataset.session, "ready");
+  assert.deepEqual(doc.events, ["sn:session-ready"]);
 });
