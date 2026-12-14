@@ -225,12 +225,14 @@ attachDiaryFilters(document, (criteria) => {
 `form.js`, `recommendations.js` and `diary-actions.js` import the data functions from `js/data.js` only.
 Each function forwards to the function with the same name in `js/entries.js` (Supabase), so these pages use the same data as `diary.js`.
 
-| Function | Status (13 December) |
+| Function | Status (14 December) |
 |---|---|
 | `listEntries`, `getEntry`, `createEntry` | Supabase |
-| `updateEntry`, `deleteEntry` | Not in `entries.js` yet: rejects with `NotAvailableError`, nothing is written. Works without any change to `data.js` once `entries.js` exports it. |
+| `updateEntry`, `deleteEntry` | Supabase (Cihad, PR #15). No change was needed in `data.js`. |
 
-Until then, saving an edit shows "Movie not saved…" and confirming a delete shows "Movie not deleted…".
+`NotAvailableError` is only thrown if `entries.js` stops exporting one of the five functions.
+
+If no row changes (someone else's entry, or an entry deleted in another tab), `updateEntry` and `deleteEntry` reject with `code: "not_found"` (`docs/data.md`). The pages never show this as a success: saving an edit shows "Movie not saved…", and confirming a delete shows "Movie not deleted…" and keeps the card.
 
 `js/entries-mock.js` keeps the same contract in `localStorage` and is used by the tests. To try a failure there, set `localStorage.setItem("sn:mock-fail", "create")` (also `update`, `delete`, `list`, `get`).
 
@@ -289,4 +291,4 @@ Checked with jsdom on `movie.html`, and on `diary.html` with Çağrı's `diary.j
 | Delete → Delete movie (clicked twice) | One delete, card removed, "1 film logged", "Movie deleted." | Pass |
 | Delete the last card | "0 films logged", `#diary-empty` shown | Pass |
 
-Open: saving an edit and deleting need `updateEntry` / `deleteEntry` in `js/entries.js` (see section 6).
+`updateEntry` and `deleteEntry` are now in `js/entries.js` (see section 6), so both flows reach Supabase. Saving an edit and deleting with a signed-in account have not been run in a real browser yet; they are on the day 08 list.
