@@ -1,6 +1,6 @@
 # SceneNote · Veri ve oturum sözleşmesi
 
-Sahibi: Cihad · Son güncelleme: 13 Aralık 2026
+Sahibi: Cihad · Son güncelleme: 14 Aralık 2026
 
 Bu belge `movie_entries` tablosunu, erişim kurallarını (RLS), oturum modülünü ve diğer modüllerin kullandığı veri arayüzünü tanımlar. Ekran seçicileri için `docs/ui.md`, form ve öneri kuralları için `docs/features.md` geçerlidir.
 
@@ -66,7 +66,7 @@ Her sayfa `<script type="module" src="js/auth.js">` ile yükler.
 | Sayfa | Davranış |
 |---|---|
 | `index.html` (`data-page="auth"`) | Oturum varsa `diary.html`'e gönderir. Giriş başarılıysa `diary.html`'e gider. Kayıtta e-posta onayı gerekiyorsa onay mesajını gösterir, gerekmiyorsa doğrudan panoya gider. |
-| `data-auth="required"` olan sayfalar | Oturum yoksa `index.html`'e gönderir. `#nav-user-email`'e e-postayı yazar. `#sign-out` oturumu kapatıp `index.html`'e döner. Başka sekmede çıkış yapılırsa ya da sayfa geri tuşuyla önbellekten açılırsa yeniden kontrol eder. |
+| `data-auth="required"` olan sayfalar | Oturum yoksa `index.html`'e gönderir. `#nav-user-email`'e e-postayı yazar. `#sign-out` oturumu kapatıp `index.html`'e döner. Başka sekmede çıkış yapılırsa ya da sayfa geri tuşuyla önbellekten açılırsa yeniden kontrol eder. Sayfa A için çizilmişken tarayıcıda B oturumu varsa (başka sekmede hesap değişti ya da hesap değiştikten sonra geri tuşuna basıldı) `sn:signed-out` gönderip sayfayı yeniden yükler. Böylece A'nın formu, kartları ya da önerileri B'ye görünmez. |
 
 Oturum sinyalleri (`docs/ui.md` → Oturum sinyalleri): Korunan sayfada oturum doğrulanınca `body[data-session="ready"]` yazılır ve `sn:session-ready` olayı gönderilir. Çıkışta (bu sekmede ya da başka sekmede) yönlendirmeden önce `sn:signed-out` gönderilir. Oturum yoksa sinyal gönderilmez, yalnız yönlendirilir. Önizleme modunda da `sn:session-ready` gönderilir. Böylece pano sonsuza kadar beklemez, veri çağrısı "not configured" hatasıyla hata durumunu gösterir.
 
@@ -94,3 +94,22 @@ Parola, test hesabı bilgisi ve token repoya yazılmaz.
 | 13 Aralık | `node --test`: güncelleme/silme (8 test) ve oturum sinyalleri (5 test) | Node 24 | 99/99 geçti |
 | — | A adına Arrival ekleme, yenileme sonrası okuma; B ile A'nın kimliğiyle okuma ve değiştirme | Supabase, iki tarayıcı profili | **Bekliyor:** `js/config.js` doldurulunca. Aynı kurallar `rls_check.sql` ile Postgres'te geçti. |
 | — | Gerçek Supabase projesinde kayıt, giriş, çıkış | Supabase | **Bekliyor:** proje URL'si ve anahtar `js/config.js`'e girilince tekrarlanacak |
+| 14 Aralık | `node --test`: hesap değişimi (geri tuşu ve başka sekme, 3 test) | Node 24 | 102/102 geçti |
+
+## Hesap değişimi denemesi (gün 6)
+
+Amaç: Aynı tarayıcıda A çıkıp B girince A'nın hiçbir verisi görünmez. Kişisel bilgi yazılmaz, hesaplar A ve B diye anılır.
+
+Örnek veri: A'da Arrival (Sci-Fi, 9, not "A-note") ve Whiplash (Drama, 7). B'de Moonlight (Drama, 10, not "B-note").
+
+| # | Adım | Beklenen | Gözlenen |
+|---|---|---|---|
+| 1 | A girer, panoda `ARR` arar, Sci-Fi seçer | Yalnız Arrival | |
+| 2 | A, Arrival'ı düzenleme sayfasında açar, panoya döner, çıkar | Giriş sayfası | |
+| 3 | Aynı sekmede B girer | Yalnız Moonlight, arama kutusu boş, "A-note" yok | |
+| 4 | B, geri tuşuna birkaç kez basar | A'nın düzenleme formu görünmez; sayfa yenilenir ve "This movie isn't in your diary…" ya da B'nin panosu görünür | |
+| 5 | B panoyu F5 ile yeniler | Yalnız Moonlight | |
+| 6 | B, öneriler sayfasını açar | Drama önerileri, Arrival/Sci-Fi gerekçesi yok | |
+| 7 | B çıkar, adres çubuğuna `localhost:5500/diary.html` yazar | Giriş sayfasına gider | |
+| 8 | İki sekme: ilkinde A panoda. İkincide A çıkar, B girer. İlk sekmeye dönülür | İlk sekme yenilenmiş, B'nin panosu | |
+
