@@ -1,6 +1,6 @@
 # SceneNote · Arayüz sözleşmesi
 
-Sahibi: Çağrı · Son güncelleme: 11 Aralık 2026
+Sahibi: Çağrı · Son güncelleme: 12 Aralık 2026
 
 Bu belge dört ekranın dosyalarını, ekranlar arası geçişleri ve diğer modüllerin bağlanacağı HTML seçicilerini tanımlar. Kural: **seçiciyi Çağrı değiştirir, onu kullanan davranışı modül sahibi yazar.** Bir seçiciye ihtiyaç duyarsan bu belgeye ekleme isteği aç; HTML'i kendin değiştirme.
 
@@ -11,7 +11,7 @@ Arayüz metinleri İngilizcedir. Belgeler Türkçedir.
 | Dosya | Ekran | Oturum | Yüklenen modüller |
 |---|---|---|---|
 | `index.html` | Sign in / Create account | Gerekmez | `js/auth.js` |
-| `diary.html` | My Diary | Gerekir | `js/auth.js`, `js/diary.js` |
+| `diary.html` | My Diary | Gerekir | `js/auth.js`, `js/diary.js`, `js/diary-actions.js` |
 | `movie.html` | Add movie / Edit movie (`?id=<uuid>`) | Gerekir | `js/auth.js`, `js/form.js` |
 | `recommendations.html` | Recommendations | Gerekir | `js/auth.js`, `js/recommendations.js` |
 
@@ -58,13 +58,15 @@ el.hidden = true;  // gizle
 
 ### Mesaj alanları
 
-Her ekranda bir mesaj alanı vardır: `.sn-message`, `role="status"`, başta `hidden`. Mesaj göstermek için:
+Her ekranda bir mesaj alanı vardır: `.sn-message`, başta `hidden`. Mesaj göstermek için:
 
 ```js
 el.textContent = 'Movie deleted.';
 el.dataset.tone = 'success'; // success | error | info
 el.hidden = false;
 ```
+
+Panoda ekran okuyucu duyurusu ayrı bir elemandadır: `#diary-live` (`role="status"`, görünmez, sayfada hep durur). `diary.js`, `#diary-message` değişince metni oraya kopyalar. Sen yalnız `#diary-message`'a yaz, `#diary-live`'a dokunma. Diğer ekranlarda `role="status"` mesaj alanının kendisindedir.
 
 Metin kuralları: eylem ile sonucu aynı kelimeyi kullanır (Save movie → "Movie saved.", Delete movie → "Movie deleted."). Hata mesajı ne olduğunu ve ne yapılacağını söyler, özür dilemez.
 
@@ -143,6 +145,7 @@ Giriş başarılıysa mesaj gösterme, doğrudan `diary.html`'e yönlendir.
 | `#diary-list` | Kart listesi | Çağrı |
 | `#entry-card-template` | Kart şablonu (`<template>`) | Çağrı |
 | `#diary-message` | Mesaj alanı | Herkes |
+| `#diary-live` | Mesajın ekran okuyucu kopyası | Yalnız Çağrı |
 | `#delete-modal` | Silme onayı (Bootstrap modal) | İdil |
 | `#delete-modal-title` | Onayda gösterilen film adı | İdil |
 | `#delete-confirm` | Onay düğmesi | İdil |
@@ -170,6 +173,16 @@ Kart yapısı (`#entry-card-template` içinden çoğaltılır):
 Aynı `data-field` bir kartta birden fazla yerde olabilir. Örneğin başlık, Edit ve Delete düğmelerinde ekran okuyucu için tekrar yazılır. Bu yüzden `querySelectorAll` ile hepsini doldur.
 
 İdil'in `diary-actions.js` dosyası `#diary-list` üzerinde tek bir `click` dinleyicisi kullanır ve kimliği `event.target.closest('.ticket').dataset.entryId` ile okur. Kartlar yeniden çizildiğinde dinleyici çalışmaya devam eder.
+
+Silme akışında iş bölümü: pencereyi açmak, `deleteEntry(id)`'i çağırmak, kartın `<li>`'sini kaldırmak ve mesajı yazmak `diary-actions.js`'in işidir. Odağı ve mesajın görünürlüğünü `diary.js` yönetir:
+
+| Durum | Kartlar | Odak | Mesaj |
+|---|---|---|---|
+| Keep movie, ×, Esc ya da dışarı tıklama | Hepsi kalır | Aynı kartın Delete düğmesi | Yok |
+| Silindi | Yalnız seçilen kart gider | Yerine gelen kartın Edit bağlantısı; son kartsa bir önceki; günlük boşaldıysa Add movie | "Movie deleted." 6 saniye üst çubuğun altında sabit kalır |
+| Silinemedi | Hepsi kalır | Aynı kartın Delete düğmesi | Hata, sonraki eyleme kadar sabit kalır |
+
+Bunun çalışması için kart, pencere kapanmadan (`hidden.bs.modal`) önce kaldırılmalıdır.
 
 ### `movie.html` · Add movie / Edit movie (İdil)
 

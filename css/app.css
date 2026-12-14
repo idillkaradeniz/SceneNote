@@ -311,6 +311,8 @@ body {
 }
 .sn-message[data-tone="success"] { background: #E6F4ED; border-color: #A9D9C1; color: #145C3C; }
 .sn-message[data-tone="error"]   { background: #FBEAEA; border-color: #EBB3B3; color: #8E2424; }
+/* Keeps a new message in view when the card that caused it is far down the list. */
+.sn-message--pinned { position: sticky; top: calc(var(--sn-nav-h) + .75rem); z-index: 1020; box-shadow: var(--sn-shadow); }
 
 /* ---------- Forms ---------- */
 .form-label { margin-bottom: .4rem; font-weight: 600; font-size: .92rem; }

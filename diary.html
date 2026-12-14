@@ -61,7 +61,9 @@
       <button class="btn sn-btn-outline" type="button" data-action="clear-filters">Clear filters</button>
     </form>
 
-    <div id="diary-message" class="sn-message" role="status" hidden></div>
+    <div id="diary-message" class="sn-message" hidden></div>
+    <!-- Always in the page, so screen readers notice new text. js/diary.js copies #diary-message here. -->
+    <p id="diary-live" class="visually-hidden" role="status"></p>
 
     <div id="diary-loading" class="sn-state sn-state--loading" role="status">
       <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>

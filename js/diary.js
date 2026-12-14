@@ -32,6 +32,10 @@ const STATES_WITH_FILTERS = new Set(['list', 'no-results']);
 
 const MESSAGE_TONES = new Set(['success', 'error', 'info']);
 
+// Long enough for the delete dialog to close and the focus to move, so neither cuts the announcement off.
+const ANNOUNCE_DELAY_MS = 800;
+const PIN_MS = 6000;
+
 // UTC so "2026-10-14" never shifts a day with the viewer's time zone.
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
@@ -173,8 +177,61 @@ function showFlash() {
   message.hidden = false;
 }
 
+let announceTimer;
+let pinTimer;
+
+/** Runs after any module changes #diary-message: keeps it in view and has screen readers read it. */
+function presentMessage() {
+  const message = document.getElementById('diary-message');
+  const live = document.getElementById('diary-live');
+  clearTimeout(announceTimer);
+  clearTimeout(pinTimer);
+  live.textContent = ''; // so the same text twice in a row is read twice
+  message.classList.toggle('sn-message--pinned', !message.hidden);
+  if (message.hidden) return;
+
+  announceTimer = setTimeout(() => { live.textContent = message.textContent; }, ANNOUNCE_DELAY_MS);
+  // An error stays pinned until the next action; anything else lets go of the screen.
+  if (message.dataset.tone !== 'error') {
+    pinTimer = setTimeout(() => message.classList.remove('sn-message--pinned'), PIN_MS);
+  }
+}
+
+// ---------- Focus around the delete dialog ----------
+// diary-actions.js (İdil) opens #delete-modal and deletes; the board only puts the focus back.
+
+let deleteOrigin = null;
+
+function rememberDeleteOrigin(event) {
+  const button = event.target.closest('[data-action="delete"]');
+  if (!button) return;
+  const list = document.getElementById('diary-list');
+  deleteOrigin = { button, index: [...list.children].indexOf(button.closest('li')) };
+}
+
+/** Kept or failed: back to the same Delete button. Deleted: on to the card that took its place. */
+function restoreFocus() {
+  if (!deleteOrigin) return;
+  const { button, index } = deleteOrigin;
+  deleteOrigin = null;
+  if (button.isConnected) {
+    button.focus();
+    return;
+  }
+  const items = document.getElementById('diary-list').children;
+  const neighbour = items[Math.min(index, items.length - 1)];
+  const target = neighbour?.querySelector('[data-action="edit"]')
+    ?? document.querySelector('#diary-empty a');
+  target.focus();
+}
+
 // Guarded so the helpers above can be imported outside a browser.
 if (typeof document !== 'undefined') {
+  new MutationObserver(presentMessage).observe(document.getElementById('diary-message'), {
+    attributes: true, attributeFilter: ['hidden', 'data-tone'], childList: true,
+  });
+  document.getElementById('diary-list').addEventListener('click', rememberDeleteOrigin);
+  document.getElementById('delete-modal').addEventListener('hidden.bs.modal', restoreFocus);
   document.getElementById('diary-retry').addEventListener('click', loadDiary);
   document.addEventListener('sn:signed-out', clearDiary);
   // Back/forward cache: never show cards kept from an earlier visit; ask again.
