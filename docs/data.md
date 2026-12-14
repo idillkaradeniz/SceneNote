@@ -100,16 +100,18 @@ Parola, test hesabı bilgisi ve token repoya yazılmaz.
 
 Amaç: Aynı tarayıcıda A çıkıp B girince A'nın hiçbir verisi görünmez. Kişisel bilgi yazılmaz, hesaplar A ve B diye anılır.
 
+Ortam: yerel sunucu (`localhost:5500`), gerçek Supabase projesi, aynı tarayıcıda iki hesap. Deneyen: Cihad.
+
 Örnek veri: A'da Arrival (Sci-Fi, 9, not "A-note") ve Whiplash (Drama, 7). B'de Moonlight (Drama, 10, not "B-note").
 
 | # | Adım | Beklenen | Gözlenen |
 |---|---|---|---|
-| 1 | A girer, panoda `ARR` arar, Sci-Fi seçer | Yalnız Arrival | |
-| 2 | A, Arrival'ı düzenleme sayfasında açar, panoya döner, çıkar | Giriş sayfası | |
-| 3 | Aynı sekmede B girer | Yalnız Moonlight, arama kutusu boş, "A-note" yok | |
-| 4 | B, geri tuşuna birkaç kez basar | A'nın düzenleme formu görünmez; sayfa yenilenir ve "This movie isn't in your diary…" ya da B'nin panosu görünür | |
-| 5 | B panoyu F5 ile yeniler | Yalnız Moonlight | |
-| 6 | B, öneriler sayfasını açar | Drama önerileri, Arrival/Sci-Fi gerekçesi yok | |
-| 7 | B çıkar, adres çubuğuna `localhost:5500/diary.html` yazar | Giriş sayfasına gider | |
-| 8 | İki sekme: ilkinde A panoda. İkincide A çıkar, B girer. İlk sekmeye dönülür | İlk sekme yenilenmiş, B'nin panosu | |
+| 1 | A girer, panoda `ARR` arar, Sci-Fi seçer | Yalnız Arrival | Geçti (14 Aralık) |
+| 2 | A, Arrival'ı düzenleme sayfasında açar, panoya döner, çıkar | Giriş sayfası | Geçti (14 Aralık) |
+| 3 | Aynı sekmede B girer | Yalnız Moonlight, arama kutusu boş, "A-note" yok | Geçti (14 Aralık) |
+| 4 | B, geri tuşuna birkaç kez basar | A'nın düzenleme formu görünmez; sayfa yenilenir ve "This movie isn't in your diary…" ya da B'nin panosu görünür | Geçti (14 Aralık) |
+| 5 | B panoyu F5 ile yeniler | Yalnız Moonlight | Geçti (14 Aralık) |
+| 6 | B, öneriler sayfasını açar | Drama önerileri, Arrival/Sci-Fi gerekçesi yok | Geçti (14 Aralık) |
+| 7 | B çıkar, adres çubuğuna `localhost:5500/diary.html` yazar | Giriş sayfasına gider | Geçti (14 Aralık) |
+| 8 | İki sekme: ilkinde A panoda. İkincide A çıkar, B girer. İlk sekmeye dönülür | İlk sekme yenilenmiş, B'nin panosu | Geçti (14 Aralık) |
 
