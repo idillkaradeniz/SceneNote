@@ -142,7 +142,10 @@ export function signalSignedOut(doc) {
 
 // diary.html, movie.html, recommendations.html (body[data-auth="required"])
 // Resolves to "signed-in", "signed-out" (redirected) or "preview" (js/config.js is empty).
-export async function initProtectedPage(doc, { getClient: loadClient = getClient, navigate, win, storage, log = console } = {}) {
+export async function initProtectedPage(
+  doc,
+  { getClient: loadClient = getClient, navigate, win, storage, log = console, reload = () => win?.location.reload() } = {},
+) {
   let client;
   try {
     client = await loadClient();
@@ -164,6 +167,14 @@ export async function initProtectedPage(doc, { getClient: loadClient = getClient
     navigate(SIGN_IN_PAGE);
     return "signed-out";
   }
+
+  // The page was drawn for this user. If another account takes over this browser
+  // (other tab, or back button after a switch), the page must be built again for the new user.
+  const userId = session.user?.id;
+  const rebuildForNewUser = () => {
+    signalSignedOut(doc);
+    reload();
+  };
 
   const email = doc.getElementById("nav-user-email");
   if (email) email.textContent = session.user?.email ?? "";
@@ -188,6 +199,8 @@ export async function initProtectedPage(doc, { getClient: loadClient = getClient
     if (event === "SIGNED_OUT" || !current) {
       signalSignedOut(doc);
       navigate(SIGN_IN_PAGE);
+    } else if (current.user?.id !== userId) {
+      rebuildForNewUser();
     }
   });
 
@@ -196,6 +209,7 @@ export async function initProtectedPage(doc, { getClient: loadClient = getClient
     if (!event.persisted) return;
     const { data: again } = await client.auth.getSession();
     if (!again?.session) navigate(SIGN_IN_PAGE);
+    else if (again.session.user?.id !== userId) rebuildForNewUser();
   });
 
   signalSessionReady(doc);
