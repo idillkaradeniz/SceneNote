@@ -1,6 +1,6 @@
 # SceneNote · Arayüz sözleşmesi
 
-Sahibi: Çağrı · Son güncelleme: 12 Aralık 2026
+Sahibi: Çağrı · Son güncelleme: 14 Aralık 2026
 
 Bu belge dört ekranın dosyalarını, ekranlar arası geçişleri ve diğer modüllerin bağlanacağı HTML seçicilerini tanımlar. Kural: **seçiciyi Çağrı değiştirir, onu kullanan davranışı modül sahibi yazar.** Bir seçiciye ihtiyaç duyarsan bu belgeye ekleme isteği aç; HTML'i kendin değiştirme.
 
@@ -152,6 +152,16 @@ Giriş başarılıysa mesaj gösterme, doğrudan `diary.html`'e yönlendir.
 
 Durumları `diary.js` yönetir. Sayfa `#diary-loading` açık olarak gelir. Kayıtlar gelince ya kartlar (`#diary-list`) ya da `#diary-empty` görünür. Okuma başarısız olursa `#diary-error` görünür, `#diary-retry` yeniden dener. Arama çubuğu (`#diary-filters`) yalnız kartlar ya da `#diary-no-results` görünürken açıktır. Yükleniyor, hata ve boş günlük durumlarında gizlidir.
 
+Arama ve tür filtresini `diary.js`, İdil'in `search.js` modülüyle bağlar (`attachDiaryFilters`, `filterEntries`, `noResultsText`). `search.js` için ayrı `<script>` etiketi gerekmez. Filtre yalnız hangi kartların çizildiğini değiştirir, kart çizimi aynıdır:
+
+| Günlük | Filtreye uyan | Görünen | Metin |
+|---|---|---|---|
+| Boş | – | `#diary-empty`, arama çubuğu gizli | "No films yet" |
+| Dolu | Var | `#diary-list` | – |
+| Dolu | Yok | `#diary-no-results`, arama çubuğu açık | "No matches" ve `noResultsText()` |
+
+`#diary-count` filtreden etkilenmez, günlüğün tamamını sayar. Bulunan film sayısı `#diary-live` ile ekran okuyucuya duyurulur. Çıkışta arama alanları da temizlenir.
+
 `diary.js` önce `sn:session-ready` sinyalini bekler, sonra `listEntries()`'i çağırır. Kayıtları izleme tarihine göre yeniden eskiye sıralar, aynı gün eklenenlerde son ekleneni öne alır. Bu yüzden `listEntries()`'in sırası önemli değil. `sn:signed-out` gelince kartları, sayacı ve mesajı siler. Geri tuşuyla önbellekten açılan pano listeyi yeniden ister. Geç gelen bir yanıt, çıkıştan sonra kart çizmez.
 
 Sayfada `js/auth.js` yokken ve `js/entries.js` henüz yokken pano örnek kayıtları gösterir. Bu modda durumların her biri adresle tek başına açılabilir: `diary.html?preview=loading`, `?preview=empty`, `?preview=error`. `auth.js` sayfadayken `entries.js` yüklenemezse örnek veri değil hata durumu görünür.
@@ -183,6 +193,8 @@ Silme akışında iş bölümü: pencereyi açmak, `deleteEntry(id)`'i çağırm
 | Silinemedi | Hepsi kalır | Aynı kartın Delete düğmesi | Hata, sonraki eyleme kadar sabit kalır |
 
 Bunun çalışması için kart, pencere kapanmadan (`hidden.bs.modal`) önce kaldırılmalıdır.
+
+`#diary-list`'ten bir `<li>` kaldırılınca `diary.js` kaydı kendi listesinden de düşürür, sayacı ve durumu yeniler. Böylece filtre açıkken silinen kart filtre temizlenince geri gelmez. Görünen tek kart silindiyse "No films yet" değil "No matches" görünür ve odak Clear filters düğmesine gider.
 
 ### `movie.html` · Add movie / Edit movie (İdil)
 
