@@ -366,3 +366,42 @@ test("preview mode still lets the page modules start", async () => {
   assert.equal(doc.body.dataset.session, "ready");
   assert.deepEqual(doc.events, ["sn:session-ready"]);
 });
+
+// ── account switch (day 6): a page drawn for A is never left open for B ──
+const signedInB = { user: { id: "user-b", email: "b@example.test" } };
+
+test("back button to a cached page of A while B is signed in rebuilds the page", async () => {
+  const doc = fakeDoc();
+  const client = fakeClient({ session: signedIn });
+  const win = fakeElement();
+  let reloads = 0;
+  const visited = [];
+  await initProtectedPage(doc, { getClient: async () => client, navigate: (p) => visited.push(p), win, reload: () => reloads++ });
+
+  client.auth.getSession = async () => ({ data: { session: signedInB }, error: null });
+  await win.fire("pageshow", { persisted: true });
+  assert.equal(reloads, 1);
+  assert.deepEqual(visited, []);
+  assert.deepEqual(doc.events, ["sn:session-ready", "sn:signed-out"]);
+});
+
+test("back button with the same user keeps the page", async () => {
+  const client = fakeClient({ session: signedIn });
+  const win = fakeElement();
+  let reloads = 0;
+  await initProtectedPage(fakeDoc(), { getClient: async () => client, navigate: () => {}, win, reload: () => reloads++ });
+  await win.fire("pageshow", { persisted: true });
+  assert.equal(reloads, 0);
+});
+
+test("another account signing in from another tab rebuilds this page", async () => {
+  const client = fakeClient({ session: signedIn });
+  let reloads = 0;
+  const visited = [];
+  await initProtectedPage(fakeDoc(), { getClient: async () => client, navigate: (p) => visited.push(p), reload: () => reloads++ });
+  client.emit("TOKEN_REFRESHED", signedIn);
+  assert.equal(reloads, 0);
+  client.emit("SIGNED_IN", signedInB);
+  assert.equal(reloads, 1);
+  assert.deepEqual(visited, []);
+});
