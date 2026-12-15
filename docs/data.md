@@ -1,6 +1,6 @@
 # SceneNote · Veri ve oturum sözleşmesi
 
-Sahibi: Cihad · Son güncelleme: 14 Aralık 2026
+Sahibi: Cihad · Son güncelleme: 15 Aralık 2026
 
 Bu belge `movie_entries` tablosunu, erişim kurallarını (RLS), oturum modülünü ve diğer modüllerin kullandığı veri arayüzünü tanımlar. Ekran seçicileri için `docs/ui.md`, form ve öneri kuralları için `docs/features.md` geçerlidir.
 
@@ -115,3 +115,20 @@ Ortam: yerel sunucu (`localhost:5500`), gerçek Supabase projesi, aynı tarayıc
 | 7 | B çıkar, adres çubuğuna `localhost:5500/diary.html` yazar | Giriş sayfasına gider | Geçti (14 Aralık) |
 | 8 | İki sekme: ilkinde A panoda. İkincide A çıkar, B girer. İlk sekmeye dönülür | İlk sekme yenilenmiş, B'nin panosu | Geçti (14 Aralık) |
 
+## Öneriler ve etkin oturum denemesi (gün 7)
+
+Amaç: Öneriler yalnız oturumu açık hesabın günlüğünden hesaplanır. Öneri kuralı `docs/features.md`'dedir.
+
+Otomatik kontrol: `tests/recommendations-session.test.js` (3 test). Sahte veritabanında iki hesabın satırları birlikte durur ve RLS yoktur. `entries.js` kullanıcı filtresini kaybederse testler başarısız olur.
+
+Ortam: yerel sunucu (`localhost:5500`), gerçek Supabase projesi. Deneyen: Cihad.
+
+Örnek veri: A'da Arrival (Sci-Fi, 9) ve Whiplash (Drama, 7). B'de Moonlight (Drama, 10).
+
+| # | Adım | Beklenen | Gözlenen |
+|---|---|---|---|
+| 1 | A, öneriler sayfasını açar | "Because you rated Sci-Fi highly." Moon, Contact, Gattaca | Geçti (15 Aralık) |
+| 2 | B, öneriler sayfasını açar | "Because you rated Drama highly." Whiplash, The Shawshank Redemption, Manchester by the Sea | Geçti (15 Aralık) |
+| 3 | A, Arrival'ın puanını 7 yapar ve önerileri yeniden açar | "Start with these" The Shawshank Redemption, Spirited Away, The Grand Budapest Hotel | Geçti (15 Aralık) |
+| 4 | B, önerileri yeniler | 2. adımla aynı | Geçti (15 Aralık) |
+| 5 | A, Arrival'ın puanını yeniden 9 yapar | 1. adımla aynı | Geçti (15 Aralık) |
