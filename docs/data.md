@@ -93,8 +93,8 @@ Parola, test hesabı bilgisi ve token repoya yazılmaz.
 | 12 Aralık | `node --test`: 14 veri testi (sorgu biçimi, oturumdan `user_id`, başkasının kaydı için `null`, hata ve boş sonuç) | Node 24 | 83/83 geçti |
 | 13 Aralık | Canlı proje: oturumsuz istemciyle `movie_entries` okuma ve ekleme (REST) | Supabase | Reddedildi (`42501 permission denied`), beklenen sonuç. E-posta girişi açık, e-posta onayı açık. |
 | 13 Aralık | `node --test`: güncelleme/silme (8 test) ve oturum sinyalleri (5 test) | Node 24 | 99/99 geçti |
-| — | A adına Arrival ekleme, yenileme sonrası okuma; B ile A'nın kimliğiyle okuma ve değiştirme | Supabase, iki tarayıcı profili | **Bekliyor:** `js/config.js` doldurulunca. Aynı kurallar `rls_check.sql` ile Postgres'te geçti. |
-| — | Gerçek Supabase projesinde kayıt, giriş, çıkış | Supabase | **Bekliyor:** proje URL'si ve anahtar `js/config.js`'e girilince tekrarlanacak |
+| 16 Aralık | A'nın kaydını B ile kimliğinden okuma, değiştirme, silme; A adına ekleme | Gerçek Supabase projesi, `live_rls_check.mjs` | 16/16 geçti, ayrıntı gün 8 bölümünde |
+| 14–16 Aralık | Gerçek Supabase projesinde kayıt, giriş, çıkış | Supabase | A ve B hesapları açıldı, ikisiyle de giriş yapılıyor. Çıkış gün 6 tablosunda denendi. |
 | 14 Aralık | `node --test`: hesap değişimi (geri tuşu ve başka sekme, 3 test) | Node 24 | 102/102 geçti |
 
 ## Hesap değişimi denemesi (gün 6)
@@ -148,4 +148,23 @@ Betik onaylanmış iki deneme hesabının e-posta ve şifresini sorar, bunları 
 
 Ön deneme (16 Aralık): Docker'da `postgres:17` ve PostgREST ile, aynı migration üzerinde 16 kontrolün hepsi geçti. RLS kapatılınca ve silme kuralı gevşetilince betik hatayı yakaladı.
 
-Canlı proje sonucu: **Bekliyor.**
+Canlı proje sonucu: 16 Aralık'ta 16/16 geçti. Çalıştıran: Cihad.
+
+| # | Oturum | İşlem | Beklenen | Gözlenen | Sonuç |
+|---|---|---|---|---|---|
+| 1 | A | kendi kaydını ekler | 1 satır | 1 satır | Geçti |
+| 2 | B | kendi kaydını ekler | 1 satır | 1 satır | Geçti |
+| 3 | Oturumsuz | A'nın kaydını okur | Ret | Ret (`42501`) | Geçti |
+| 4 | Oturumsuz | kayıt ekler | Ret | Ret (`42501`) | Geçti |
+| 5 | Oturumsuz | A'nın kaydını değiştirir | Ret | Ret (`42501`) | Geçti |
+| 6 | Oturumsuz | A'nın kaydını siler | Ret | Ret (`42501`) | Geçti |
+| 7 | B | kayıtları listeler | Yalnız B'nin satırları | 2 satır, hepsi B'nin | Geçti |
+| 8 | B | A'nın kaydını kimliğiyle okur | 0 satır | 0 satır | Geçti |
+| 9 | B | A'nın kaydını değiştirir | 0 satır | 0 satır | Geçti |
+| 10 | B | A'nın kaydını siler | 0 satır | 0 satır | Geçti |
+| 11 | B | A adına kayıt ekler | Ret | Ret (`42501`) | Geçti |
+| 12 | A | B'nin denemelerinden sonra kaydını okur | 1 satır, puan hâlâ 9 | 1 satır, puan 9 | Geçti |
+| 13 | A | kaydını B'ye devreder | Ret | Ret (`42501`) | Geçti |
+| 14 | A | kendi kaydını değiştirir | 1 satır, puan 7 | 1 satır, puan 7 | Geçti |
+| 15 | A | kendi kaydını siler | 1 satır | 1 satır | Geçti |
+| 16 | A | sildikten sonra okur | 0 satır | 0 satır | Geçti |
