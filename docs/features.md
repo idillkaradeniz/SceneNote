@@ -344,3 +344,56 @@ Setup:
 | 24 | Whole run | No red errors in the Console | — | All |
 
 Account switching was already checked by Cihad on 14–15 December (`docs/data.md`); step 23 only repeats it on the final build.
+
+## 9. Demo script (day 09)
+
+About 3 minutes. Flow: add → search → recommend → edit → delete. One person drives, one person reads the notes. Another team member should follow the same steps on their own account and see the same three recommendations and the same delete result.
+
+### Start data (demo account)
+
+Prepare this before the demo, and check it again on presentation day (day 10):
+
+| Title | Year | Genre | Watched on | Rating | Note |
+|---|---|---|---|---|---|
+| Whiplash | 2014 | Drama | 2026-11-02 | 7 | — |
+| Get Out | 2017 | Horror | 2026-11-20 | 6 | — |
+
+- Not in the diary: Arrival, Moon, Contact, Gattaca, The Shawshank Redemption, Spirited Away, The Grand Budapest Hotel.
+- No entry is rated 8 or higher, so the recommendations start from the default picks.
+- Search box empty, genre "All genres". Signed in before the demo starts; the browser zoom makes the cards readable from the back of the room.
+
+### Steps
+
+| # | Do | Show on screen | Say |
+|---|---|---|---|
+| 1 | Open My Diary | "2 films logged": Get Out, Whiplash | "This is a personal film diary. Each user sees only their own entries." |
+| 2 | Open Recommendations | "Start with these": The Shawshank Redemption, Spirited Away, The Grand Budapest Hotel | "Nothing is rated 8 or higher yet, so SceneNote starts with well-known picks." |
+| 3 | Add movie: Arrival, 2016, Sci-Fi, today's date, 9, note "Language as a time machine." First press Save with the title empty | Title error under the field; nothing saved | "The form checks every field before saving." |
+| 4 | Fill in the title, save | Diary: "Movie saved.", "3 films logged", Arrival first | — |
+| 5 | Open Recommendations | "Picked for you", "Because you rated Sci-Fi highly.": Moon, Contact, Gattaca | **Change 1.** "Arrival is the only film rated 8 or higher, so its genre wins. We suggest Sci-Fi films from our catalog that are not in the diary yet, up to three." |
+| 6 | Diary: search `arr`, then choose Drama | `arr`: only Arrival, with its note. `arr` + Drama: "No Drama films in your diary match “arr”." | "Search looks at the title; the genre filter narrows it further." |
+| 7 | Clear filters. Edit Arrival: rating 9 → 7, save | "Movie saved.", Arrival shows 7, still 3 films | — |
+| 8 | Open Recommendations | "Start with these": the three default picks again | **Change 2.** "8 is the threshold. At 7, no genre counts, so we go back to the defaults." |
+| 9 | Diary: Delete on Arrival → "Keep movie" | Nothing deleted | "Delete always asks first." |
+| 10 | Delete on Arrival → "Delete movie" | "Movie deleted.", "2 films logged" | — |
+| 11 | Search `arr` | "No matches": "No films in your diary match “arr”." | "It is really gone from the database, not just hidden." |
+
+### When the recommendations change
+
+- After step 4: a rating of 9 makes Sci-Fi the top genre (step 5).
+- After step 7: lowering the rating to 7 removes the only 8+ entry, so the defaults come back (step 8).
+- Deleting Arrival (step 10) does not change them again: it was already below 8.
+
+The rule in one sentence: *SceneNote finds the genre you rated 8 or higher most often and suggests up to three catalog films of that genre you haven't logged yet; with no such rating, it shows three well-known picks.*
+
+### If something goes wrong
+
+- Save or delete shows "Check your connection…": check the Wi-Fi and repeat the step; the typed text is kept.
+- The page is stuck on loading: reload once. If it persists, explain the remaining steps from this table and say what was expected.
+- After the demo, Arrival must not be left in the diary: delete it so the start data is ready for the next run.
+
+### Run log
+
+| Date | Run by | Followed by | Same three picks and delete result? | Notes |
+|---|---|---|---|---|
+| — | — | — | — | — |
