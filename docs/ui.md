@@ -221,12 +221,25 @@ Formda `novalidate` var: tarayıcının kendi baloncukları çıkmaz, doğrulama
 
 | Seçici | Eleman |
 |---|---|
-| `#rec-heading` | "Picked for you" ya da varsayılan listede "Start with these" |
-| `#rec-reason` | Gerekçe, ör. "Because you rated Sci-Fi highly." Varsayılan listede "You haven’t rated a movie 8 or higher yet." Ardından gelen "Suggested movies you have not logged yet." sabit metindir. |
+| `#rec-heading` | "Picked for you" ya da varsayılan listede "Start with these". Modül yazana kadar "Your next film" durur. |
+| `#rec-reason` | Gerekçe, ör. "Because you rated Sci-Fi highly." Varsayılan listede "You haven’t rated a movie 8 or higher yet." Modül yazana kadar boştur. |
+| `#rec-note` | "Suggested movies you have not logged yet." Sabit metindir, CSS yalnız `#rec-list` görünürken gösterir. Koddan dokunma. |
 | `#rec-loading`, `#rec-error`, `#rec-empty` | Durumlar |
 | `#rec-list` | Öneri kartları |
 | `#rec-card-template` | Kart şablonu: `article.ticket.ticket--uncut[data-genre]`, `[data-field="title"]`, `[data-field="release_year"]`, `[data-field="genre"]`. "From starter catalog" satırı şablonda sabittir. |
 | `#rec-message` | Mesaj alanı |
+
+Sayfa `#rec-loading` açık, liste boş ve gizli olarak gelir. Yüklenirken ve hata durumunda ekranda tür gerekçesi görünmez:
+
+| Durum | Başlık | Gerekçe | Görünen |
+|---|---|---|---|
+| Yükleniyor | Your next film | – | `#rec-loading` |
+| 8+ puanlı tür var | Picked for you | Because you rated … highly. | 1–3 kart ve `#rec-note` |
+| 8+ puan yok | Start with these | You haven’t rated a movie 8 or higher yet. | 1–3 kart ve `#rec-note` |
+| Katalog tükendi | Yukarıdaki ikisinden biri | Yukarıdaki ikisinden biri | `#rec-empty`, "You’ve seen them all" |
+| Okuma başarısız | Your next film | – | `#rec-error` ve sayfayı yeniden açan "Try again" |
+
+Gerekçe satırı `role="status"` taşır: modül metni yazınca ekran okuyucu gerekçeyi duyurur.
 
 ## Türler
 
