@@ -1,6 +1,6 @@
 # SceneNote · Veri ve oturum sözleşmesi
 
-Sahibi: Cihad · Son güncelleme: 15 Aralık 2026
+Sahibi: Cihad · Son güncelleme: 16 Aralık 2026
 
 Bu belge `movie_entries` tablosunu, erişim kurallarını (RLS), oturum modülünü ve diğer modüllerin kullandığı veri arayüzünü tanımlar. Ekran seçicileri için `docs/ui.md`, form ve öneri kuralları için `docs/features.md` geçerlidir.
 
@@ -10,6 +10,7 @@ Bu belge `movie_entries` tablosunu, erişim kurallarını (RLS), oturum modülü
 |---|---|
 | `supabase/migrations/20261210000000_create_movie_entries.sql` | Tablo, kısıtlar, izinler ve RLS kuralları |
 | `supabase/tests/rls_check.sql` | İki hesapla sahiplik denemesi (yerel Postgres veya Supabase SQL Editor) |
+| `supabase/tests/live_rls_check.mjs` | Aynı sahiplik denemesi, gerçek Supabase projesinde iki hesapla (gün 8) |
 | `js/config.js` | Supabase proje URL'si ve yayınlanabilir (publishable / anon) anahtar |
 | `js/client.js` | Tek Supabase istemcisi (`getClient()`) |
 | `js/auth.js` | Kayıt, giriş, çıkış, korunan sayfa kontrolü, üst çubuktaki e-posta |
@@ -106,7 +107,7 @@ Ortam: yerel sunucu (`localhost:5500`), gerçek Supabase projesi, aynı tarayıc
 
 | # | Adım | Beklenen | Gözlenen |
 |---|---|---|---|
-| 1 | A girer, panoda `ARR` arar, Sci-Fi seçer | Yalnız Arrival | Geçti (14 Aralık) |
+| 1 | A girer, panoda `ARR` arar, Sci-Fi seçer | Yalnız Arrival | **Tekrarlanacak.** 14 Aralık'ta yanlışlıkla "Geçti" yazıldı: o sürümde arama panoya henüz bağlı değildi (`d0bd418` ile aynı gün sonra bağlandı). |
 | 2 | A, Arrival'ı düzenleme sayfasında açar, panoya döner, çıkar | Giriş sayfası | Geçti (14 Aralık) |
 | 3 | Aynı sekmede B girer | Yalnız Moonlight, arama kutusu boş, "A-note" yok | Geçti (14 Aralık) |
 | 4 | B, geri tuşuna birkaç kez basar | A'nın düzenleme formu görünmez; sayfa yenilenir ve "This movie isn't in your diary…" ya da B'nin panosu görünür | Geçti (14 Aralık) |
@@ -132,3 +133,19 @@ Ortam: yerel sunucu (`localhost:5500`), gerçek Supabase projesi. Deneyen: Cihad
 | 3 | A, Arrival'ın puanını 7 yapar ve önerileri yeniden açar | "Start with these" The Shawshank Redemption, Spirited Away, The Grand Budapest Hotel | Geçti (15 Aralık) |
 | 4 | B, önerileri yeniler | 2. adımla aynı | Geçti (15 Aralık) |
 | 5 | A, Arrival'ın puanını yeniden 9 yapar | 1. adımla aynı | Geçti (15 Aralık) |
+
+## Canlı projede sahiplik denemesi (gün 8)
+
+Amaç: FR-01 ve FR-03 için oturumsuz istemci, A ve B ile listeleme, okuma, ekleme, güncelleme ve silme gerçek Supabase projesinde denenir. Betik istekleri doğrudan REST API'ye gönderir ve `entries.js`'teki kullanıcı filtresini kullanmaz. Böylece yalnız veritabanı kuralları sınanır.
+
+Çalıştırma (proje klasöründe, kendi terminalinde):
+
+```bash
+node supabase/tests/live_rls_check.mjs
+```
+
+Betik onaylanmış iki deneme hesabının e-posta ve şifresini sorar, bunları kaydetmez ve yazdırmaz. Yalnız kendi eklediği kayıtlara dokunur ve sonunda onları siler.
+
+Ön deneme (16 Aralık): Docker'da `postgres:17` ve PostgREST ile, aynı migration üzerinde 16 kontrolün hepsi geçti. RLS kapatılınca ve silme kuralı gevşetilince betik hatayı yakaladı.
+
+Canlı proje sonucu: **Bekliyor.**
