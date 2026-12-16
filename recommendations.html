@@ -34,21 +34,23 @@
     <header class="sn-page-head">
       <div>
         <p class="sn-eyebrow">Recommendations</p>
-        <h1 id="rec-heading" class="sn-page-title">Picked for you</h1>
-        <p class="sn-lede"><span id="rec-reason">Because you rated Sci-Fi highly.</span> Suggested movies you have not logged yet.</p>
+        <!-- Neutral until js/recommendations.js knows the diary, so loading and errors never claim a reason. -->
+        <h1 id="rec-heading" class="sn-page-title">Your next film</h1>
+        <p class="sn-lede" role="status"><span id="rec-reason"></span> <span id="rec-note">Suggested movies you have not logged yet.</span></p>
       </div>
     </header>
 
     <div id="rec-message" class="sn-message" role="status" hidden></div>
 
-    <div id="rec-loading" class="sn-state sn-state--loading" role="status" hidden>
+    <div id="rec-loading" class="sn-state sn-state--loading" role="status">
       <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
       <span>Finding films for you…</span>
     </div>
 
     <div id="rec-error" class="sn-state" role="alert" hidden>
       <h2 class="sn-state-title">Recommendations didn’t load</h2>
-      <p>Your diary couldn’t be read. Reload the page to try again.</p>
+      <p>Your diary couldn’t be read. Check your connection, then try again.</p>
+      <a class="btn btn-primary" href="recommendations.html">Try again</a>
     </div>
 
     <div id="rec-empty" class="sn-state" hidden>
@@ -57,39 +59,8 @@
       <a class="btn btn-primary" href="diary.html">Back to My Diary</a>
     </div>
 
-    <!-- Day 2 static preview. js/recommendations.js replaces these with cards built from #rec-card-template. -->
-    <ul id="rec-list" class="sn-ticket-grid sn-ticket-grid--compact" aria-label="Recommended films">
-      <li>
-        <article class="ticket ticket--uncut" data-genre="Sci-Fi">
-          <div class="ticket-stub"><p class="ticket-admit">Admit one</p></div>
-          <div class="ticket-body">
-            <p class="ticket-stamp" data-field="genre">Sci-Fi</p>
-            <h2 class="ticket-title"><span data-field="title">Moon</span> <span class="ticket-year" data-field="release_year">2009</span></h2>
-            <p class="ticket-source">From starter catalog</p>
-          </div>
-        </article>
-      </li>
-      <li>
-        <article class="ticket ticket--uncut" data-genre="Sci-Fi">
-          <div class="ticket-stub"><p class="ticket-admit">Admit one</p></div>
-          <div class="ticket-body">
-            <p class="ticket-stamp" data-field="genre">Sci-Fi</p>
-            <h2 class="ticket-title"><span data-field="title">Contact</span> <span class="ticket-year" data-field="release_year">1997</span></h2>
-            <p class="ticket-source">From starter catalog</p>
-          </div>
-        </article>
-      </li>
-      <li>
-        <article class="ticket ticket--uncut" data-genre="Sci-Fi">
-          <div class="ticket-stub"><p class="ticket-admit">Admit one</p></div>
-          <div class="ticket-body">
-            <p class="ticket-stamp" data-field="genre">Sci-Fi</p>
-            <h2 class="ticket-title"><span data-field="title">Gattaca</span> <span class="ticket-year" data-field="release_year">1997</span></h2>
-            <p class="ticket-source">From starter catalog</p>
-          </div>
-        </article>
-      </li>
-    </ul>
+    <!-- js/recommendations.js fills this list from #rec-card-template. -->
+    <ul id="rec-list" class="sn-ticket-grid sn-ticket-grid--compact" aria-label="Recommended films" hidden></ul>
 
     <template id="rec-card-template">
       <li>

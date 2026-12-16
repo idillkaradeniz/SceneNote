@@ -163,6 +163,11 @@ body {
 }
 #diary-count:empty::before { content: "\00a0"; } /* keeps the line while diary.js loads */
 
+/* Why these films. The note is only true while there are films to show. */
+#rec-reason { color: var(--sn-ink); font-weight: 500; }
+#rec-reason:empty::before { content: "\00a0"; }
+main:has(#rec-list[hidden]) #rec-note { display: none; }
+
 .sn-toolbar {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem) auto; gap: .75rem;
   margin-bottom: 1.75rem;
