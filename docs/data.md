@@ -89,7 +89,7 @@ Parola, test hesabı bilgisi ve token repoya yazılmaz.
 |---|---|---|---|
 | 11 Aralık | `node --test`: 20 oturum testi (mesajlar, yönlendirme, form kilidi, çıkış, önizleme modu) ve ekibin 49 testi | Node 24 | 69/69 geçti |
 | 11 Aralık | `supabase/tests/rls_check.sql`: A ve B hesapları, oturumsuz istemci, alan kısıtları | Docker `postgres:17` + `supabase/tests/local_auth_stub.sql` | Geçti ("RLS check passed"). RLS kapatılınca ve ekleme kuralı gevşetilince test hatayı yakaladı. |
-| — | Dört sayfanın tarayıcıda açılması, konsolda hata olmaması | Tarayıcı | **Bekliyor:** elle denenecek |
+| 16 Aralık | Dört sayfanın tarayıcıda açılması | Yerel sunucu, gerçek Supabase projesi | Dördü de açıldı. Konsolda kırmızı hata kontrolü **bekliyor**: `docs/features.md` bölüm 8, adım 24. |
 | 12 Aralık | `node --test`: 14 veri testi (sorgu biçimi, oturumdan `user_id`, başkasının kaydı için `null`, hata ve boş sonuç) | Node 24 | 83/83 geçti |
 | 13 Aralık | Canlı proje: oturumsuz istemciyle `movie_entries` okuma ve ekleme (REST) | Supabase | Reddedildi (`42501 permission denied`), beklenen sonuç. E-posta girişi açık, e-posta onayı açık. |
 | 13 Aralık | `node --test`: güncelleme/silme (8 test) ve oturum sinyalleri (5 test) | Node 24 | 99/99 geçti |
@@ -107,7 +107,7 @@ Ortam: yerel sunucu (`localhost:5500`), gerçek Supabase projesi, aynı tarayıc
 
 | # | Adım | Beklenen | Gözlenen |
 |---|---|---|---|
-| 1 | A girer, panoda `ARR` arar, Sci-Fi seçer | Yalnız Arrival | **Tekrarlanacak.** 14 Aralık'ta yanlışlıkla "Geçti" yazıldı: o sürümde arama panoya henüz bağlı değildi (`d0bd418` ile aynı gün sonra bağlandı). |
+| 1 | A girer, panoda `ARR` arar, Sci-Fi seçer | Yalnız Arrival | Geçti (16 Aralık, arama panoya bağlandıktan sonra tekrarlandı) |
 | 2 | A, Arrival'ı düzenleme sayfasında açar, panoya döner, çıkar | Giriş sayfası | Geçti (14 Aralık) |
 | 3 | Aynı sekmede B girer | Yalnız Moonlight, arama kutusu boş, "A-note" yok | Geçti (14 Aralık) |
 | 4 | B, geri tuşuna birkaç kez basar | A'nın düzenleme formu görünmez; sayfa yenilenir ve "This movie isn't in your diary…" ya da B'nin panosu görünür | Geçti (14 Aralık) |
