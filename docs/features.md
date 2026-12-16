@@ -292,3 +292,55 @@ Checked with jsdom on `movie.html`, and on `diary.html` with Çağrı's `diary.j
 | Delete the last card | "0 films logged", `#diary-empty` shown | Pass |
 
 `updateEntry` and `deleteEntry` are now in `js/entries.js` (see section 6), so both flows reach Supabase. Saving an edit and deleting with a signed-in account have not been run in a real browser yet; they are on the day 08 list.
+
+## 8. Combined acceptance check (day 08)
+
+Covers FR-02 to FR-05 and FR-07 on the merged `development` build, in a real browser with a signed-in account. Fill in "Observed" while running it; leave a failing step as "Fail: …" and pass it to the owner.
+
+Setup:
+
+- `python3 -m http.server 5500` in the project root, open `http://localhost:5500`.
+- Supabase project from `js/config.js`. Two test accounts, called A and B here. No passwords, emails or personal data in this file.
+- Account A starts with an empty diary. Browser DevTools open (Console for errors, Network → Offline for steps 19–22).
+- Run by: — · Date: — · Browser: —
+
+### Add, search, recommendations
+
+| # | Step | Expected | Observed | Owner if it fails |
+|---|---|---|---|---|
+| 1 | A signs in | Diary: "0 films logged", "No films yet" | — | Cihad / Çağrı |
+| 2 | Open Recommendations | "Start with these": The Shawshank Redemption, Spirited Away, The Grand Budapest Hotel | — | İdil |
+| 3 | Add movie: blank title, year 2016, rating 11, watched date tomorrow; save | Title, rating and date errors; focus on title; nothing saved | — | İdil |
+| 4 | Fix it: Arrival, 2016, Sci-Fi, 2026-10-14, 9, note "A-note"; press Save twice quickly | Back on the diary with "Movie saved."; exactly 1 Arrival card, note shown | — | İdil |
+| 5 | Reload the diary (F5) | Arrival still there: it is stored in Supabase | — | Cihad |
+| 6 | Add Whiplash, 2014, Drama, 2026-11-02, 8 | "2 films logged", Whiplash first (newer watch date) | — | İdil / Çağrı |
+| 7 | Open Recommendations | "Picked for you", "Because you rated Sci-Fi highly." (1–1 tie, Sci-Fi is first in the catalog): Moon, Contact, Gattaca | — | İdil |
+| 8 | Diary: search `arr` | Only Arrival, with "A-note" on the card | — | İdil / Çağrı |
+| 9 | Search `ARR` + genre Drama | "No matches", text `No Drama films in your diary match “ARR”.` | — | İdil / Çağrı |
+| 10 | Clear filters | Both cards, search box empty, genre "All genres" | — | Çağrı |
+
+### Edit, delete, recommendations again
+
+| # | Step | Expected | Observed | Owner if it fails |
+|---|---|---|---|---|
+| 11 | Edit Arrival: rating 9 → 7, note "A-note edited"; save | "Movie saved.", still 2 cards, Arrival shows 7 and the new note | — | İdil |
+| 12 | Open Recommendations | "Because you rated Drama highly.": The Shawshank Redemption, Moonlight, Manchester by the Sea (Whiplash is skipped, it is watched) | — | İdil |
+| 13 | Edit Whiplash: rating 8 → 7; open Recommendations | "Start with these": the three default picks again | — | İdil |
+| 14 | Search `edited` | No match: search looks at the title only, not the note | — | İdil |
+| 15 | Delete Whiplash → "Keep movie" | Nothing deleted, focus back on Whiplash's Delete button | — | İdil / Çağrı |
+| 16 | Search `whip`, delete Whiplash → "Delete movie" | Card gone, "No matches" (not "No films yet"), "1 film logged", "Movie deleted." | — | İdil / Çağrı |
+| 17 | Clear filters, then reload | Only Arrival; Whiplash does not come back | — | İdil / Cihad |
+| 18 | Edit Arrival back to 9; open Recommendations | Sci-Fi again: Moon, Contact, Gattaca | — | İdil |
+
+### Errors (FR-07)
+
+| # | Step | Expected | Observed | Owner if it fails |
+|---|---|---|---|---|
+| 19 | Offline: add a movie and save | "Movie not saved. Check your connection and try again."; typed text kept; no card added after going online | — | İdil |
+| 20 | Offline: delete Arrival → "Delete movie" | "Movie not deleted. Check your connection and try again."; card stays | — | İdil |
+| 21 | Offline: open Recommendations | Error state, no list | — | İdil |
+| 22 | Online: open `movie.html?id=` with Whiplash's old id (from step 16) | "This movie isn’t in your diary. It may have been deleted."; fields locked | — | İdil |
+| 23 | Sign out, sign in as B, open the diary and Recommendations | None of A's films or notes; recommendations from B's diary only | — | Cihad |
+| 24 | Whole run | No red errors in the Console | — | All |
+
+Account switching was already checked by Cihad on 14–15 December (`docs/data.md`); step 23 only repeats it on the final build.
