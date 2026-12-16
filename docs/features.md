@@ -272,7 +272,7 @@ Not yet run in a real browser.
 1. One click listener on `#diary-list` reads the id from `closest('.ticket').dataset.entryId` and puts the film title into `#delete-modal-title`.
 2. "Keep movie", the close button or Esc: nothing is deleted.
 3. "Delete movie" (`#delete-confirm`): the button is disabled while `deleteEntry(id)` runs, so a double click deletes once.
-4. Success: the modal closes, the card is removed, `#diary-count` is updated (`countLabel` from `diary.js`), the empty state is shown when no card is left, and `#diary-message` says "Movie deleted.".
+4. Success: the modal closes, the card's `<li>` is removed and `#diary-message` says "Movie deleted.". `diary.js` (Çağrı) sees the removed `<li>`, drops the entry from its list and updates `#diary-count` and the state: empty diary → "No films yet", filter left without cards → "No matches".
 5. Failure: the modal closes, the card stays, `#diary-message` says "Movie not deleted. Check your connection and try again.".
 
 ### Acceptance check (day 05)

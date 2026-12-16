@@ -11,7 +11,7 @@ export const DELETE_ERROR_TEXT = "Movie not deleted. Check your connection and t
 
 // deleteEntry: async (id) => void, rejects when the delete fails.
 // modal: { show(), hide(), onHidden(callback) } for #delete-modal.
-// afterDelete: called after a card is removed, so the page can update the count and states.
+// afterDelete: optional, called after a card is removed. diary.html needs none (see below).
 export function attachDiaryActions(doc, { deleteEntry, modal, afterDelete = () => {} }) {
   const list = doc.querySelector("#diary-list");
   const modalTitle = doc.querySelector("#delete-modal-title");
@@ -69,18 +69,12 @@ function bootstrapModal(element) {
   };
 }
 
+// No afterDelete here: diary.js (Çağrı) watches #diary-list, and when a card's <li> is removed it drops
+// the entry from its own list and updates #diary-count and the empty / no-results state (docs/ui.md).
 if (typeof document !== "undefined" && document.body?.dataset.page === "diary") {
-  const [{ deleteEntry }, { countLabel, showState }] = await Promise.all([
-    import("./data.js"),
-    import("./diary.js"),
-  ]);
+  const { deleteEntry } = await import("./data.js");
   attachDiaryActions(document, {
     deleteEntry,
     modal: bootstrapModal(document.querySelector("#delete-modal")),
-    afterDelete: () => {
-      const remaining = document.querySelectorAll("#diary-list .ticket").length;
-      document.querySelector("#diary-count").textContent = countLabel(remaining);
-      if (remaining === 0) showState("empty");
-    },
   });
 }
