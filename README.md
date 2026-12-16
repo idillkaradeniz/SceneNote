@@ -131,15 +131,29 @@ Every member owns a clearly defined module and takes part in integration, manual
 
 ## Getting started
 
-The project has no build step. Once the first screens are in place:
+The project has no build step and no packages to install.
 
 1. Clone the repository.
    ```bash
    git clone https://github.com/idillkaradeniz/SceneNote.git
    cd SceneNote
    ```
-2. Add the Supabase project URL and public anon key to the configuration file (details will be added with the authentication module).
-3. Open `index.html` with a local static server, for example the VS Code Live Server extension.
+2. Serve the folder on port 5500 (the Supabase project expects `http://localhost:5500`, for example in sign-up confirmation links).
+   ```bash
+   python3 -m http.server 5500
+   ```
+   The VS Code Live Server extension also uses port 5500 by default.
+3. Open `http://localhost:5500`, create an account or sign in.
+
+`js/config.js` already holds the Supabase project URL and its publishable (anon) key, which is safe in the browser because Row Level Security protects the data. The service_role key never goes into the repository.
+
+### Documentation
+
+| File | Owner | Contents |
+|---|---|---|
+| `docs/ui.md` | Çağrı | Screens, selectors, messages and states |
+| `docs/data.md` | Cihad | `movie_entries` table, RLS, sign-in and the data functions |
+| `docs/features.md` | İdil | Form validation, catalog, search, recommendations, acceptance checks and the demo script |
 
 ### Running the tests
 
