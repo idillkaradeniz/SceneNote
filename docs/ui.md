@@ -31,11 +31,12 @@ flowchart LR
 - Oturumu olan kullanıcı `index.html`'i açarsa `auth.js` onu `diary.html`'e gönderir.
 - Kayıt ya da düzenleme başarılı olunca `form.js` kullanıcıyı `diary.html`'e döndürür ve aşağıdaki flash mesajını bırakır.
 
-Modül etiketleri her sayfanın sonunda yorum satırı olarak hazırdır. Dosyanı ekleyince kendi satırının yorumunu kaldır. Modüller `type="module"` ile yüklenir; bu yüzden sayfaları `file://` ile değil yerel sunucuyla açın:
+Modüller her sayfanın sonunda, yukarıdaki tablodaki sırayla `type="module"` olarak yüklenir. Bu yüzden sayfaları `file://` ile değil yerel sunucuyla açın (README · Getting started):
 
 ```bash
-python -m http.server 5500
-# http://localhost:5500/index.html
+python -m http.server 5500     # Windows
+python3 -m http.server 5500    # macOS / Linux
+# http://localhost:5500
 ```
 
 ## Ortak işaretler
@@ -164,7 +165,7 @@ Arama ve tür filtresini `diary.js`, İdil'in `search.js` modülüyle bağlar (`
 
 `diary.js` önce `sn:session-ready` sinyalini bekler, sonra `listEntries()`'i çağırır. Kayıtları izleme tarihine göre yeniden eskiye sıralar, aynı gün eklenenlerde son ekleneni öne alır. Bu yüzden `listEntries()`'in sırası önemli değil. `sn:signed-out` gelince kartları, sayacı ve mesajı siler. Geri tuşuyla önbellekten açılan pano listeyi yeniden ister. Geç gelen bir yanıt, çıkıştan sonra kart çizmez.
 
-Sayfada `js/auth.js` yokken ve `js/entries.js` henüz yokken pano örnek kayıtları gösterir. Bu modda durumların her biri adresle tek başına açılabilir: `diary.html?preview=loading`, `?preview=empty`, `?preview=error`. `auth.js` sayfadayken `entries.js` yüklenemezse örnek veri değil hata durumu görünür.
+Örnek kayıt modu yalnız geliştirme içindir: `js/auth.js` sayfada değilken ve `js/entries.js` yüklenemezken pano örnek kayıtları gösterir, durumlar da adresle tek tek açılır (`diary.html?preview=loading`, `?preview=empty`, `?preview=error`). Teslim edilen sürümde iki modül de yüklü olduğu için bu mod kapalıdır. `entries.js` yüklenemezse örnek veri değil hata durumu görünür.
 
 Kart yapısı (`#entry-card-template` içinden çoğaltılır):
 
