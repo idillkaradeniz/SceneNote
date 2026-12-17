@@ -1,6 +1,6 @@
 # SceneNote · Arayüz sözleşmesi
 
-Sahibi: Çağrı · Son güncelleme: 14 Aralık 2026
+Sahibi: Çağrı · Son güncelleme: 17 Aralık 2026
 
 Bu belge dört ekranın dosyalarını, ekranlar arası geçişleri ve diğer modüllerin bağlanacağı HTML seçicilerini tanımlar. Kural: **seçiciyi Çağrı değiştirir, onu kullanan davranışı modül sahibi yazar.** Bir seçiciye ihtiyaç duyarsan bu belgeye ekleme isteği aç; HTML'i kendin değiştirme.
 
@@ -31,11 +31,12 @@ flowchart LR
 - Oturumu olan kullanıcı `index.html`'i açarsa `auth.js` onu `diary.html`'e gönderir.
 - Kayıt ya da düzenleme başarılı olunca `form.js` kullanıcıyı `diary.html`'e döndürür ve aşağıdaki flash mesajını bırakır.
 
-Modül etiketleri her sayfanın sonunda yorum satırı olarak hazırdır. Dosyanı ekleyince kendi satırının yorumunu kaldır. Modüller `type="module"` ile yüklenir; bu yüzden sayfaları `file://` ile değil yerel sunucuyla açın:
+Modüller her sayfanın sonunda, yukarıdaki tablodaki sırayla `type="module"` olarak yüklenir. Bu yüzden sayfaları `file://` ile değil yerel sunucuyla açın (README · Getting started):
 
 ```bash
-python -m http.server 5500
-# http://localhost:5500/index.html
+python -m http.server 5500     # Windows
+python3 -m http.server 5500    # macOS / Linux
+# http://localhost:5500
 ```
 
 ## Ortak işaretler
@@ -164,7 +165,7 @@ Arama ve tür filtresini `diary.js`, İdil'in `search.js` modülüyle bağlar (`
 
 `diary.js` önce `sn:session-ready` sinyalini bekler, sonra `listEntries()`'i çağırır. Kayıtları izleme tarihine göre yeniden eskiye sıralar, aynı gün eklenenlerde son ekleneni öne alır. Bu yüzden `listEntries()`'in sırası önemli değil. `sn:signed-out` gelince kartları, sayacı ve mesajı siler. Geri tuşuyla önbellekten açılan pano listeyi yeniden ister. Geç gelen bir yanıt, çıkıştan sonra kart çizmez.
 
-Sayfada `js/auth.js` yokken ve `js/entries.js` henüz yokken pano örnek kayıtları gösterir. Bu modda durumların her biri adresle tek başına açılabilir: `diary.html?preview=loading`, `?preview=empty`, `?preview=error`. `auth.js` sayfadayken `entries.js` yüklenemezse örnek veri değil hata durumu görünür.
+Örnek kayıt modu yalnız geliştirme içindir: `js/auth.js` sayfada değilken ve `js/entries.js` yüklenemezken pano örnek kayıtları gösterir, durumlar da adresle tek tek açılır (`diary.html?preview=loading`, `?preview=empty`, `?preview=error`). Teslim edilen sürümde iki modül de yüklü olduğu için bu mod kapalıdır. `entries.js` yüklenemezse örnek veri değil hata durumu görünür.
 
 Kart yapısı (`#entry-card-template` içinden çoğaltılır):
 
@@ -270,3 +271,45 @@ Alanlar: `id`, `user_id`, `title`, `release_year`, `genre`, `watched_on`, `ratin
 - Yazı tipleri: başlıklar Big Shoulders Display, metin Instrument Sans, tarih ve sayılar DM Mono.
 - Ana eylem rengi mor (`--sn-violet`), gezinme koyu lacivert (`--sn-ink`).
 - 768 pikselin altında gezinme alt sekme çubuğuna iner ve kartlar tek sütun olur.
+
+## Kabul sonuçları (8. gün · FR-06, FR-07)
+
+Birleşik sürümde, gerçek tarayıcıda ve oturum açmış hesapla denenir. İdil'in [docs/features.md](features.md) 8. bölümündeki listeyle aynı oturumda yürütülebilir. Satır numaraları o listeye atıf yapıyorsa "İdil #" diye yazılır.
+
+- Sürüm: `git rev-parse --short HEAD` → …
+- Tarayıcı ve hesap: …
+- 390 px: geliştirici araçlarında cihaz araç çubuğu, Responsive 390 × 844. 1280 px: normal pencere.
+- "Gözlenen" sütununa "Geçti" ya da "Kaldı: ne oldu → sahibi" yazılır.
+
+### FR-06 · Responsive gezinme
+
+| # | Ekran | Genişlik | Adım | Beklenen | Gözlenen |
+|---|---|---|---|---|---|
+| 1 | `index.html` | 1280 | Oturum açmadan aç | İki sütun: solda tanıtım, sağda Sign in / Create account. Yatay kaydırma yok. | Geçti · Edge, 17 Ara |
+| 2 | `index.html` | 390 | Oturum açmadan aç | Tek sütun: tanıtım üstte, form altta. Sekmeler, alanlar ve Sign in düğmesi kesilmeden sığar. | Geçti · Edge, 17 Ara |
+| 3 | `diary.html` | 1280 | A ile giriş yap | Üst çubukta My Diary, Add movie, Recommendations, e-posta ve Sign out. Başlığın yanında Add movie düğmesi. Kartlar yan yana. | |
+| 4 | `diary.html` | 390 | Aynı pano | Bağlantılar üç sekmeli alt çubuğa iner. E-posta gizlenir, Sign out üstte kalır. Başlıktaki Add movie gizlenir. Kartlar tek sütundur ve son kart alt çubuğun arkasında kalmaz. Yatay kaydırma yok. | |
+| 5 | `diary.html` | 390 | Ekle: "Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb", 1964, Comedy, 280 karakterlik not | Başlık ve not kart içinde alt satıra kayar. Kart ve sayfa taşmaz. | |
+| 6 | `movie.html` | 390 | Add movie aç | Year ile Genre yan yana, diğer alanlar tam genişlikte. Save movie ve Cancel görünür. | |
+| 7 | `recommendations.html` | 390 | Drama önerilerini aç (İdil #12) | Kartlar tek sütun. "Manchester by the Sea" kart içinde kalır. Her kartta başlık, yıl ve tür var. | |
+| 8 | `recommendations.html` | 1280 | Aynı ekran | Kartlar yan yana. Gerekçe ve "Suggested movies you have not logged yet." görünür. | |
+
+### Klavye (1280 px, fare kullanmadan)
+
+| # | Ekran | Adım | Beklenen | Gözlenen |
+|---|---|---|---|---|
+| 9 | Korunan herhangi bir sayfa | Sayfayı aç, bir kez Tab'a bas | "Skip to content" görünür. Enter odağı ana içeriğe taşır. | |
+| 10 | `index.html` | Tab ile Create account sekmesine geç, B hesabını oluştur ya da B ile giriş yap | Sekme klavyeyle değişir. Odak halkası her adımda görünür. Enter formu gönderir. | |
+| 11 | `diary.html` → `movie.html` | Tab ile Add movie, formu doldur, Enter | "Movie saved." ile panoya dönülür. | |
+| 12 | `diary.html` | Arama alanına `arr` yaz, türü ok tuşlarıyla seç, Clear filters'a Tab ve Enter | Liste süzülür, temizleyince geri gelir. Odak kaybolmaz. | |
+| 13 | `diary.html` | Bir kartta Delete'e Tab ve Enter, sonra Esc | Pencere açılır, Esc ile kapanır, odak aynı Delete düğmesine döner. | |
+| 14 | Üst çubuk | Tab ile Recommendations'a git, Enter | Öneriler açılır, bulunulan sayfanın bağlantısı vurgulu. | |
+
+### FR-07 · Doğrulama ve mesajlar (arayüz tarafı)
+
+| # | Ekran | Genişlik | Adım | Beklenen | Gözlenen |
+|---|---|---|---|---|---|
+| 15 | `movie.html` | 390 | Boş başlık ve puan 11 ile kaydet. Sonra puanı 0 ve 7.5 yap. | Hata metni alanın altında kırmızı. Odak ilk hatalı alana gider ve üst çubuğun arkasında kalmaz. Kayıt oluşmaz. | |
+| 16 | `diary.html` | 390 | Bir filmi kaydet | Yeşil "Movie saved." mesajı. | |
+| 17 | `diary.html` | 390 | Listenin altındaki bir kartı sil, Delete movie | "Movie deleted." 6 saniye üst çubuğun altında sabit kalır, sonra kaybolur. | |
+| 18 | `movie.html`, `diary.html` | 390 | Çevrimdışıyken kaydet ve sil (İdil #19–20) | Kırmızı hata mesajı, başarıdan rengi ve metniyle ayrılır, sonraki eyleme kadar kalır. | |
