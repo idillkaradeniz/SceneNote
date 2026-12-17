@@ -13,6 +13,9 @@ export const TEXT = Object.freeze({
   notConfirmed: "Confirm your account from your email, then sign in.",
   weakPassword: "Choose a stronger password with at least 6 characters.",
   tooManyAttempts: "Too many attempts. Wait a minute and try again.",
+  emailLimit: "The hourly limit for confirmation emails is reached. Try again in an hour.",
+  emailNotAllowed: "SceneNote can't send a confirmation email to this address. Ask the project team to add it.",
+  emailInvalid: "This email address can't be used. Enter a different one.",
   notConnected: "SceneNote isn't connected to its database yet. Add the Supabase settings in js/config.js.",
   unknown: "That didn't work. Try again in a moment.",
 });
@@ -29,6 +32,10 @@ export function authErrorText(error) {
   if (code === "user_already_exists" || code === "email_exists" || message.includes("already registered")) return TEXT.accountExists;
   if (code === "email_not_confirmed" || message.includes("email not confirmed")) return TEXT.notConfirmed;
   if (code === "weak_password" || message.includes("password should be")) return TEXT.weakPassword;
+  // Supabase's built-in email service: 2 emails an hour, only to members of the Supabase organization.
+  if (code === "over_email_send_rate_limit") return TEXT.emailLimit;
+  if (code === "email_address_not_authorized") return TEXT.emailNotAllowed;
+  if (code === "email_address_invalid") return TEXT.emailInvalid;
   if (code.startsWith("over_") || error.status === 429) return TEXT.tooManyAttempts;
   if (
     error.name === "AuthRetryableFetchError" ||

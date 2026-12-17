@@ -107,6 +107,9 @@ test("auth errors map to the agreed messages", () => {
   assert.equal(authErrorText({ code: "email_not_confirmed" }), TEXT.notConfirmed);
   assert.equal(authErrorText({ code: "weak_password" }), TEXT.weakPassword);
   assert.equal(authErrorText({ code: "over_request_rate_limit", status: 429 }), TEXT.tooManyAttempts);
+  assert.equal(authErrorText({ code: "over_email_send_rate_limit", status: 429 }), TEXT.emailLimit);
+  assert.equal(authErrorText({ code: "email_address_not_authorized", status: 400 }), TEXT.emailNotAllowed);
+  assert.equal(authErrorText({ code: "email_address_invalid", status: 400 }), TEXT.emailInvalid);
   assert.equal(authErrorText({ name: "AuthRetryableFetchError", message: "Failed to fetch", status: 0 }), TEXT.offline);
   assert.equal(authErrorText(new TypeError("Failed to fetch")), TEXT.offline);
   assert.equal(authErrorText(new NotConfiguredError()), TEXT.notConnected);
