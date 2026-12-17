@@ -51,7 +51,7 @@ No custom Node.js server, AI API, external movie API, social features, photo upl
 
 **User flow:** Sign in → My Diary (read / search) → Add or edit (save film + note) → Recommendations (based on saved ratings)
 
-**Visual style:** dark navy navigation, purple action buttons, readable light cards and clear rating badges. On smaller screens, movie cards stack vertically.
+**Visual style:** dark navy navigation, purple action buttons and light cards. Each diary entry is drawn as a cinema ticket stub: the stub colour shows the genre and the large number the 1–10 rating. Recommendations are uncut "Admit one" tickets. Below 768 px the navigation moves to a bottom tab bar and the cards stack in one column.
 
 ---
 
@@ -140,10 +140,12 @@ The project has no build step and no packages to install.
    ```
 2. Serve the folder on port 5500 (the Supabase project expects `http://localhost:5500`, for example in sign-up confirmation links).
    ```bash
-   python3 -m http.server 5500
+   python3 -m http.server 5500   # macOS / Linux
+   python -m http.server 5500    # Windows
    ```
-   The VS Code Live Server extension also uses port 5500 by default.
+   The VS Code Live Server extension also uses port 5500 by default. Opening the HTML files directly (`file://`) does not work, because the scripts are ES modules.
 3. Open `http://localhost:5500`, create an account or sign in.
+4. To try it on a phone, connect the phone to the same Wi-Fi, find the computer's local IP address (`ipconfig` on Windows, `ipconfig getifaddr en0` on macOS) and open `http://<that-ip>:5500`. Allow Python through the firewall if asked. Sign-up confirmation links point to `localhost`, so create the account on the computer and only sign in on the phone.
 
 `js/config.js` already holds the Supabase project URL and its publishable (anon) key, which is safe in the browser because Row Level Security protects the data. The service_role key never goes into the repository.
 
