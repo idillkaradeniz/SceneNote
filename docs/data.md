@@ -98,13 +98,13 @@ Gerekenler: Git, Python 3 ve internet bağlantısı. Testler için Node 22.12 ve
    macOS ve Linux'ta `python` yerine `python3` yaz.
 
 3. Tarayıcıda `http://localhost:5500` adresini aç. `127.0.0.1` yazma: onay bağlantısı `localhost`'a döner ve oturum adrese göre saklanır. HTML dosyasını çift tıklayarak açmak da çalışmaz.
-4. **Create account** ile hesap aç, gerekiyorsa e-postadaki bağlantıyı onayla ve giriş yap.
+4. **Create account** ile hesap aç. E-posta onayı kapalı olduğu için doğrudan panoya geçersin.
 
 `js/config.js` doludur, değiştirme.
 
 #### Onay e-postası gelmiyorsa
 
-Projede e-posta onayı açıktır ve Supabase'in yerleşik e-posta servisi kullanılır. Bu servis yalnız Supabase organizasyonunun üyelerine e-posta gönderir ve bütün proje için saatte 2 e-postayla sınırlıdır ([Supabase belgesi](https://supabase.com/docs/guides/auth/auth-smtp)). Çözüm, proje sahibinin (Cihad) panelde şunlardan birini yapmasıdır:
+Ortak projede e-posta onayı 17 Aralık 2026'da kapatıldı, bu yüzden onay e-postası beklenmez. Bu not, onay yeniden açılırsa ya da yeni kurulan bir projede gerekir. Supabase'in yerleşik e-posta servisi yalnız Supabase organizasyonunun üyelerine e-posta gönderir ve bütün proje için saatte 2 e-postayla sınırlıdır ([Supabase belgesi](https://supabase.com/docs/guides/auth/auth-smtp)). Çözüm, proje sahibinin (Cihad) panelde şunlardan birini yapmasıdır:
 
 - Üyeyi **Organization → Team** sayfasından davet etmek.
 - **Authentication → Sign In / Providers → Email** altında **Confirm email**'i kapatmak. Kayıt olan hemen giriş yapar, ama e-postanın o kişiye ait olduğu doğrulanmaz. Kayıtların gizliliği RLS ile korunmaya devam eder.
@@ -152,6 +152,7 @@ Deneyen: — · Tarih: — · İşletim sistemi ve tarayıcı: —
 | 13 Aralık | Canlı proje: oturumsuz istemciyle `movie_entries` okuma ve ekleme (REST) | Supabase | Reddedildi (`42501 permission denied`), beklenen sonuç. E-posta girişi açık, e-posta onayı açık. |
 | 13 Aralık | `node --test`: güncelleme/silme (8 test) ve oturum sinyalleri (5 test) | Node 24 | 99/99 geçti |
 | 16 Aralık | A'nın kaydını B ile kimliğinden okuma, değiştirme, silme; A adına ekleme | Gerçek Supabase projesi, `live_rls_check.mjs` | 16/16 geçti, ayrıntı gün 8 bölümünde |
+| 17 Aralık | Canlı projenin herkese açık Auth ayarları (`/auth/v1/settings`) | Supabase | E-posta onayı kapalı (`mailer_autoconfirm: true`), yeni kayıt açık |
 | 14–16 Aralık | Gerçek Supabase projesinde kayıt, giriş, çıkış | Supabase | A ve B hesapları açıldı, ikisiyle de giriş yapılıyor. Çıkış gün 6 tablosunda denendi. |
 | 14 Aralık | `node --test`: hesap değişimi (geri tuşu ve başka sekme, 3 test) | Node 24 | 102/102 geçti |
 
