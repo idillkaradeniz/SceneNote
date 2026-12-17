@@ -345,6 +345,14 @@ Setup:
 
 Account switching was already checked by Cihad on 14–15 December (`docs/data.md`); step 23 only repeats it on the final build.
 
+### Simulated run (17 December)
+
+Before the browser run, all 24 steps were run in Node with jsdom on the real pages (`diary.html`, `movie.html`, `recommendations.html`) and the real modules (`form.js`, `diary.js`, `diary-actions.js`, `search.js`, `recommendations.js`, `data.js`). Only `js/entries.js` was replaced by an in-memory store with on-demand failures, so Supabase, sign-in, RLS, Bootstrap's modal animation and the network are **not** covered.
+
+Result: 24/24 as expected, no page errors. Same expected values as the tables above (for example step 9: `No Drama films in your diary match “ARR”.`; step 12: The Shawshank Redemption, Moonlight, Manchester by the Sea; step 16: "1 film logged", "No matches", "Movie deleted.").
+
+The "Observed" columns stay empty until the run in a real browser with a signed-in account.
+
 ## 9. Demo script (day 09)
 
 About 3 minutes. Flow: add → search → recommend → edit → delete. One person drives, one person reads the notes. Another team member should follow the same steps on their own account and see the same three recommendations and the same delete result.
