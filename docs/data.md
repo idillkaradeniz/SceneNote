@@ -139,7 +139,7 @@ A bölümünü daha önce kullanmadığı boş bir klasörde başka bir ekip üy
 | 4 | Bir film ekler, sayfayı F5 ile yeniler | Kayıt duruyor | |
 | 5 | Çıkış yapar, `http://localhost:5500/diary.html` adresini açar | Giriş sayfası | |
 
-Deneyen: — · Tarih: — · İşletim sistemi ve tarayıcı: —
+Deneyen: Çağrı · Bildirildiği tarih: 17 Aralık 2026 · Sonuç: kurulum çalıştı, sorun bildirilmedi. Adımların sonuçları, işletim sistemi ve tarayıcı ayrı ayrı bildirilmediği için "Gözlenen" sütunu boş bırakıldı.
 
 ## Deneme sonuçları
 
