@@ -345,6 +345,14 @@ Setup:
 
 Account switching was already checked by Cihad on 14–15 December (`docs/data.md`); step 23 only repeats it on the final build.
 
+### Simulated run (17 December)
+
+Before the browser run, all 24 steps were run in Node with jsdom on the real pages (`diary.html`, `movie.html`, `recommendations.html`) and the real modules (`form.js`, `diary.js`, `diary-actions.js`, `search.js`, `recommendations.js`, `data.js`). Only `js/entries.js` was replaced by an in-memory store with on-demand failures, so Supabase, sign-in, RLS, Bootstrap's modal animation and the network are **not** covered.
+
+Result: 24/24 as expected, no page errors. Same expected values as the tables above (for example step 9: `No Drama films in your diary match “ARR”.`; step 12: The Shawshank Redemption, Moonlight, Manchester by the Sea; step 16: "1 film logged", "No matches", "Movie deleted.").
+
+The "Observed" columns stay empty until the run in a real browser with a signed-in account.
+
 ## 9. Demo script (day 09)
 
 About 3 minutes. Flow: add → search → recommend → edit → delete. One person drives, one person reads the notes. Another team member should follow the same steps on their own account and see the same three recommendations and the same delete result.
@@ -396,4 +404,22 @@ The rule in one sentence: *SceneNote finds the genre you rated 8 or higher most 
 
 | Date | Run by | Followed by | Same three picks and delete result? | Notes |
 |---|---|---|---|---|
-| — | — | — | — | — |
+| 17 December | İdil (browser, steps 0–6) | Live re-run of steps 7–11 in Node (below) | Yes | Real Supabase project, İdil's own account. Arrival was saved with another watch date and no note; the steps do not depend on them. |
+
+Details of the 17 December run:
+
+| Step | Observed | Result |
+|---|---|---|
+| Start data | Whiplash 7 and Get Out 6 added; "2 films logged" | Pass |
+| 2 | "Start with these": The Shawshank Redemption, Spirited Away, The Grand Budapest Hotel | Pass |
+| 3–4 | Blank title: "Enter the movie title."; then Arrival saved, "3 films logged" | Pass |
+| 5 | "Picked for you", "Because you rated Sci-Fi highly.": Moon, Contact, Gattaca | Pass |
+| 6 | `arr`: only Arrival; `arr` + Drama: "No matches"; Clear filters: all three cards | Pass |
+| 7 | "Edit movie" with Arrival's fields; 9 → 7 saved, "Movie saved.", still "3 films logged", stored rating 7 | Pass |
+| 8 | "Start with these" with the three default picks | Pass |
+| 9 | "Keep movie": still 3 entries | Pass |
+| 10 | "Movie deleted.", "2 films logged", Arrival gone from Supabase | Pass |
+| 11 | After reload, `arr`: "No films in your diary match “arr”." | Pass |
+| Extra | Arrival's old edit link: "This movie isn’t in your diary. It may have been deleted."; no page errors | Pass |
+
+Steps 0–6 were done by hand in the browser. Steps 7–11 were run against the same live project and account with the real page modules (`form.js`, `diary.js`, `diary-actions.js`, `search.js`, `recommendations.js`, `entries.js`, `client.js`) in Node with jsdom, because the browser was not available to the person running them; Bootstrap's modal animation was stubbed. The account is back to the start data (Whiplash 7, Get Out 6).

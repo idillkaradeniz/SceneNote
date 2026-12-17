@@ -1,6 +1,6 @@
 # SceneNote · Veri ve oturum sözleşmesi
 
-Sahibi: Cihad · Son güncelleme: 15 Aralık 2026
+Sahibi: Cihad · Son güncelleme: 16 Aralık 2026
 
 Bu belge `movie_entries` tablosunu, erişim kurallarını (RLS), oturum modülünü ve diğer modüllerin kullandığı veri arayüzünü tanımlar. Ekran seçicileri için `docs/ui.md`, form ve öneri kuralları için `docs/features.md` geçerlidir.
 
@@ -10,6 +10,7 @@ Bu belge `movie_entries` tablosunu, erişim kurallarını (RLS), oturum modülü
 |---|---|
 | `supabase/migrations/20261210000000_create_movie_entries.sql` | Tablo, kısıtlar, izinler ve RLS kuralları |
 | `supabase/tests/rls_check.sql` | İki hesapla sahiplik denemesi (yerel Postgres veya Supabase SQL Editor) |
+| `supabase/tests/live_rls_check.mjs` | Aynı sahiplik denemesi, gerçek Supabase projesinde iki hesapla (gün 8) |
 | `js/config.js` | Supabase proje URL'si ve yayınlanabilir (publishable / anon) anahtar |
 | `js/client.js` | Tek Supabase istemcisi (`getClient()`) |
 | `js/auth.js` | Kayıt, giriş, çıkış, korunan sayfa kontrolü, üst çubuktaki e-posta |
@@ -88,12 +89,12 @@ Parola, test hesabı bilgisi ve token repoya yazılmaz.
 |---|---|---|---|
 | 11 Aralık | `node --test`: 20 oturum testi (mesajlar, yönlendirme, form kilidi, çıkış, önizleme modu) ve ekibin 49 testi | Node 24 | 69/69 geçti |
 | 11 Aralık | `supabase/tests/rls_check.sql`: A ve B hesapları, oturumsuz istemci, alan kısıtları | Docker `postgres:17` + `supabase/tests/local_auth_stub.sql` | Geçti ("RLS check passed"). RLS kapatılınca ve ekleme kuralı gevşetilince test hatayı yakaladı. |
-| — | Dört sayfanın tarayıcıda açılması, konsolda hata olmaması | Tarayıcı | **Bekliyor:** elle denenecek |
+| 16 Aralık | Dört sayfanın tarayıcıda açılması | Yerel sunucu, gerçek Supabase projesi | Dördü de açıldı. Konsolda kırmızı hata kontrolü **bekliyor**: `docs/features.md` bölüm 8, adım 24. |
 | 12 Aralık | `node --test`: 14 veri testi (sorgu biçimi, oturumdan `user_id`, başkasının kaydı için `null`, hata ve boş sonuç) | Node 24 | 83/83 geçti |
 | 13 Aralık | Canlı proje: oturumsuz istemciyle `movie_entries` okuma ve ekleme (REST) | Supabase | Reddedildi (`42501 permission denied`), beklenen sonuç. E-posta girişi açık, e-posta onayı açık. |
 | 13 Aralık | `node --test`: güncelleme/silme (8 test) ve oturum sinyalleri (5 test) | Node 24 | 99/99 geçti |
-| — | A adına Arrival ekleme, yenileme sonrası okuma; B ile A'nın kimliğiyle okuma ve değiştirme | Supabase, iki tarayıcı profili | **Bekliyor:** `js/config.js` doldurulunca. Aynı kurallar `rls_check.sql` ile Postgres'te geçti. |
-| — | Gerçek Supabase projesinde kayıt, giriş, çıkış | Supabase | **Bekliyor:** proje URL'si ve anahtar `js/config.js`'e girilince tekrarlanacak |
+| 16 Aralık | A'nın kaydını B ile kimliğinden okuma, değiştirme, silme; A adına ekleme | Gerçek Supabase projesi, `live_rls_check.mjs` | 16/16 geçti, ayrıntı gün 8 bölümünde |
+| 14–16 Aralık | Gerçek Supabase projesinde kayıt, giriş, çıkış | Supabase | A ve B hesapları açıldı, ikisiyle de giriş yapılıyor. Çıkış gün 6 tablosunda denendi. |
 | 14 Aralık | `node --test`: hesap değişimi (geri tuşu ve başka sekme, 3 test) | Node 24 | 102/102 geçti |
 
 ## Hesap değişimi denemesi (gün 6)
@@ -106,7 +107,7 @@ Ortam: yerel sunucu (`localhost:5500`), gerçek Supabase projesi, aynı tarayıc
 
 | # | Adım | Beklenen | Gözlenen |
 |---|---|---|---|
-| 1 | A girer, panoda `ARR` arar, Sci-Fi seçer | Yalnız Arrival | Geçti (14 Aralık) |
+| 1 | A girer, panoda `ARR` arar, Sci-Fi seçer | Yalnız Arrival | Geçti (16 Aralık, arama panoya bağlandıktan sonra tekrarlandı) |
 | 2 | A, Arrival'ı düzenleme sayfasında açar, panoya döner, çıkar | Giriş sayfası | Geçti (14 Aralık) |
 | 3 | Aynı sekmede B girer | Yalnız Moonlight, arama kutusu boş, "A-note" yok | Geçti (14 Aralık) |
 | 4 | B, geri tuşuna birkaç kez basar | A'nın düzenleme formu görünmez; sayfa yenilenir ve "This movie isn't in your diary…" ya da B'nin panosu görünür | Geçti (14 Aralık) |
@@ -132,3 +133,38 @@ Ortam: yerel sunucu (`localhost:5500`), gerçek Supabase projesi. Deneyen: Cihad
 | 3 | A, Arrival'ın puanını 7 yapar ve önerileri yeniden açar | "Start with these" The Shawshank Redemption, Spirited Away, The Grand Budapest Hotel | Geçti (15 Aralık) |
 | 4 | B, önerileri yeniler | 2. adımla aynı | Geçti (15 Aralık) |
 | 5 | A, Arrival'ın puanını yeniden 9 yapar | 1. adımla aynı | Geçti (15 Aralık) |
+
+## Canlı projede sahiplik denemesi (gün 8)
+
+Amaç: FR-01 ve FR-03 için oturumsuz istemci, A ve B ile listeleme, okuma, ekleme, güncelleme ve silme gerçek Supabase projesinde denenir. Betik istekleri doğrudan REST API'ye gönderir ve `entries.js`'teki kullanıcı filtresini kullanmaz. Böylece yalnız veritabanı kuralları sınanır.
+
+Çalıştırma (proje klasöründe, kendi terminalinde):
+
+```bash
+node supabase/tests/live_rls_check.mjs
+```
+
+Betik onaylanmış iki deneme hesabının e-posta ve şifresini sorar, bunları kaydetmez ve yazdırmaz. Yalnız kendi eklediği kayıtlara dokunur ve sonunda onları siler.
+
+Ön deneme (16 Aralık): Docker'da `postgres:17` ve PostgREST ile, aynı migration üzerinde 16 kontrolün hepsi geçti. RLS kapatılınca ve silme kuralı gevşetilince betik hatayı yakaladı.
+
+Canlı proje sonucu: 16 Aralık'ta 16/16 geçti. Çalıştıran: Cihad.
+
+| # | Oturum | İşlem | Beklenen | Gözlenen | Sonuç |
+|---|---|---|---|---|---|
+| 1 | A | kendi kaydını ekler | 1 satır | 1 satır | Geçti |
+| 2 | B | kendi kaydını ekler | 1 satır | 1 satır | Geçti |
+| 3 | Oturumsuz | A'nın kaydını okur | Ret | Ret (`42501`) | Geçti |
+| 4 | Oturumsuz | kayıt ekler | Ret | Ret (`42501`) | Geçti |
+| 5 | Oturumsuz | A'nın kaydını değiştirir | Ret | Ret (`42501`) | Geçti |
+| 6 | Oturumsuz | A'nın kaydını siler | Ret | Ret (`42501`) | Geçti |
+| 7 | B | kayıtları listeler | Yalnız B'nin satırları | 2 satır, hepsi B'nin | Geçti |
+| 8 | B | A'nın kaydını kimliğiyle okur | 0 satır | 0 satır | Geçti |
+| 9 | B | A'nın kaydını değiştirir | 0 satır | 0 satır | Geçti |
+| 10 | B | A'nın kaydını siler | 0 satır | 0 satır | Geçti |
+| 11 | B | A adına kayıt ekler | Ret | Ret (`42501`) | Geçti |
+| 12 | A | B'nin denemelerinden sonra kaydını okur | 1 satır, puan hâlâ 9 | 1 satır, puan 9 | Geçti |
+| 13 | A | kaydını B'ye devreder | Ret | Ret (`42501`) | Geçti |
+| 14 | A | kendi kaydını değiştirir | 1 satır, puan 7 | 1 satır, puan 7 | Geçti |
+| 15 | A | kendi kaydını siler | 1 satır | 1 satır | Geçti |
+| 16 | A | sildikten sonra okur | 0 satır | 0 satır | Geçti |
