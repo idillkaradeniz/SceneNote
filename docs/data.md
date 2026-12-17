@@ -1,6 +1,6 @@
 # SceneNote · Veri ve oturum sözleşmesi
 
-Sahibi: Cihad · Son güncelleme: 16 Aralık 2026
+Sahibi: Cihad · Son güncelleme: 17 Aralık 2026
 
 Bu belge `movie_entries` tablosunu, erişim kurallarını (RLS), oturum modülünü ve diğer modüllerin kullandığı veri arayüzünü tanımlar. Ekran seçicileri için `docs/ui.md`, form ve öneri kuralları için `docs/features.md` geçerlidir.
 
@@ -71,17 +71,75 @@ Her sayfa `<script type="module" src="js/auth.js">` ile yükler.
 
 Oturum sinyalleri (`docs/ui.md` → Oturum sinyalleri): Korunan sayfada oturum doğrulanınca `body[data-session="ready"]` yazılır ve `sn:session-ready` olayı gönderilir. Çıkışta (bu sekmede ya da başka sekmede) yönlendirmeden önce `sn:signed-out` gönderilir. Oturum yoksa sinyal gönderilmez, yalnız yönlendirilir. Önizleme modunda da `sn:session-ready` gönderilir. Böylece pano sonsuza kadar beklemez, veri çağrısı "not configured" hatasıyla hata durumunu gösterir.
 
-Kullanıcıya gösterilen mesajlar `docs/ui.md`'deki tabloyla aynıdır. Ek olarak, onaylanmamış hesapla giriş denenirse "Confirm your account from your email, then sign in." gösterilir. Supabase ayarları yapılmamışsa (`js/config.js` boş) formlar "SceneNote isn't connected to its database yet…" hatasını gösterir.
+Kullanıcıya gösterilen mesajlar `docs/ui.md`'deki tabloyla aynıdır. Ek olarak, onaylanmamış hesapla giriş denenirse "Confirm your account from your email, then sign in." gösterilir. Onay e-postası gönderilemezse sebebi yazılır: saatlik sınır dolduysa "The hourly limit for confirmation emails is reached…", adrese izin yoksa "SceneNote can't send a confirmation email to this address…". Supabase ayarları yapılmamışsa (`js/config.js` boş) formlar "SceneNote isn't connected to its database yet…" hatasını gösterir.
 
 ## Kurulum
 
+Ekip üyesiysen yalnız **A** bölümü yeterli: Supabase projesi hazır, ayarları repoda. **B** bölümü projeyi sıfırdan yeni bir Supabase hesabında kurmak içindir.
+
+### A. Hazır projeyle başlatma
+
+Gerekenler: Git, Python 3 ve internet bağlantısı. Testler için Node 22.12 veya üstü.
+
+1. Repoyu indir ve güncel dala geç:
+
+   ```bash
+   git clone https://github.com/idillkaradeniz/SceneNote.git
+   cd SceneNote
+   git switch development
+   ```
+
+2. Yerel sunucuyu başlat. Terminal açık kalmalı, durdurmak için Ctrl + C.
+
+   ```bash
+   python -m http.server 5500 --bind 127.0.0.1
+   ```
+
+   macOS ve Linux'ta `python` yerine `python3` yaz.
+
+3. Tarayıcıda `http://localhost:5500` adresini aç. `127.0.0.1` yazma: onay bağlantısı `localhost`'a döner ve oturum adrese göre saklanır. HTML dosyasını çift tıklayarak açmak da çalışmaz.
+4. **Create account** ile hesap aç, gerekiyorsa e-postadaki bağlantıyı onayla ve giriş yap.
+
+`js/config.js` doludur, değiştirme.
+
+#### Onay e-postası gelmiyorsa
+
+Projede e-posta onayı açıktır ve Supabase'in yerleşik e-posta servisi kullanılır. Bu servis yalnız Supabase organizasyonunun üyelerine e-posta gönderir ve bütün proje için saatte 2 e-postayla sınırlıdır ([Supabase belgesi](https://supabase.com/docs/guides/auth/auth-smtp)). Çözüm, proje sahibinin (Cihad) panelde şunlardan birini yapmasıdır:
+
+- Üyeyi **Organization → Team** sayfasından davet etmek.
+- **Authentication → Sign In / Providers → Email** altında **Confirm email**'i kapatmak. Kayıt olan hemen giriş yapar, ama e-postanın o kişiye ait olduğu doğrulanmaz. Kayıtların gizliliği RLS ile korunmaya devam eder.
+
+### B. Sıfırdan yeni Supabase projesi
+
 1. [supabase.com](https://supabase.com) üzerinde proje oluştur.
-2. **SQL Editor**'da `supabase/migrations/20261210000000_create_movie_entries.sql` dosyasının tamamını çalıştır.
-3. **Project Settings → API** sayfasından Project URL'yi ve publishable (anon) anahtarı `js/config.js`'e yaz. **`service_role` / secret anahtarı asla repoya ve istemciye girmez.**
-4. **Authentication → Sign In / Providers → Email** açık olmalı. "Confirm email" açıksa kayıttan sonra kullanıcı e-postasındaki bağlantıyı açar. **Authentication → URL Configuration → Site URL** olarak yerel sunucu adresini (`http://localhost:5500`) yaz.
-5. Sayfaları yerel sunucuyla aç: `python -m http.server 5500`.
+2. **SQL Editor**'da `supabase/migrations/20261210000000_create_movie_entries.sql` dosyasının tamamını **bir kez** çalıştır. "Success. No rows returned" görünmeli. İkinci kez çalıştırılırsa `relation "movie_entries" already exists` hatası verir. Bu hata tablonun zaten kurulu olduğunu gösterir. `supabase/tests/local_auth_stub.sql` yalnız yerel Postgres içindir, Supabase'te çalıştırma.
+3. İki değeri `js/config.js`'e yaz:
+   - `SUPABASE_URL`: **Integrations → Data API** sayfasındaki Project URL. Yalnız `https://<proje>.supabase.co` kısmı, sonunda `/rest/v1/` olmadan.
+   - `SUPABASE_PUBLISHABLE_KEY`: **Project Settings → API Keys** sayfasındaki `sb_publishable_…` anahtarı. **`service_role` / secret anahtarı asla repoya ve istemciye girmez.**
+4. **Authentication → Sign In / Providers → Email** açık olmalı. **Authentication → URL Configuration → Site URL** alanına `http://localhost:5500` yaz. E-posta onayı için A bölümündeki nota bak.
+5. A bölümündeki gibi sunucuyu başlat, iki deneme hesabı aç ve sahiplik kurallarını doğrula:
+
+   ```bash
+   node supabase/tests/live_rls_check.mjs
+   ```
+
+   Sonunda `All 16 checks passed.` yazmalı.
 
 Parola, test hesabı bilgisi ve token repoya yazılmaz.
+
+### Temiz kurulum denemesi (gün 9)
+
+A bölümünü daha önce kullanmadığı boş bir klasörde başka bir ekip üyesi uygular. Takılan adım belgede düzeltilir.
+
+| # | Adım | Beklenen | Gözlenen |
+|---|---|---|---|
+| 1 | Repoyu indirir, `development`'a geçer, `node --test` çalıştırır | Bütün testler geçer | |
+| 2 | Sunucuyu başlatır, `http://localhost:5500` adresini açar | Giriş sayfası | |
+| 3 | Hesap açar ya da hesabıyla girer | My Diary | |
+| 4 | Bir film ekler, sayfayı F5 ile yeniler | Kayıt duruyor | |
+| 5 | Çıkış yapar, `http://localhost:5500/diary.html` adresini açar | Giriş sayfası | |
+
+Deneyen: — · Tarih: — · İşletim sistemi ve tarayıcı: —
 
 ## Deneme sonuçları
 
