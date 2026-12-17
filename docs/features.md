@@ -302,46 +302,46 @@ Setup:
 - `python3 -m http.server 5500` in the project root, open `http://localhost:5500`.
 - Supabase project from `js/config.js`. Two test accounts, called A and B here. No passwords, emails or personal data in this file.
 - Account A starts with an empty diary. Browser DevTools open (Console for errors, Network → Offline for steps 19–22).
-- Run by: — · Date: — · Browser: —
+- Run by: İdil Karadeniz · Date: 17 December 2026 · Browser: scripted run in Node 24 + jsdom 25 (see "Live run" below)
 
 ### Add, search, recommendations
 
 | # | Step | Expected | Observed | Owner if it fails |
 |---|---|---|---|---|
-| 1 | A signs in | Diary: "0 films logged", "No films yet" | — | Cihad / Çağrı |
-| 2 | Open Recommendations | "Start with these": The Shawshank Redemption, Spirited Away, The Grand Budapest Hotel | — | İdil |
-| 3 | Add movie: blank title, year 2016, rating 11, watched date tomorrow; save | Title, rating and date errors; focus on title; nothing saved | — | İdil |
-| 4 | Fix it: Arrival, 2016, Sci-Fi, 2026-10-14, 9, note "A-note"; press Save twice quickly | Back on the diary with "Movie saved."; exactly 1 Arrival card, note shown | — | İdil |
-| 5 | Reload the diary (F5) | Arrival still there: it is stored in Supabase | — | Cihad |
-| 6 | Add Whiplash, 2014, Drama, 2026-11-02, 8 | "2 films logged", Whiplash first (newer watch date) | — | İdil / Çağrı |
-| 7 | Open Recommendations | "Picked for you", "Because you rated Sci-Fi highly." (1–1 tie, Sci-Fi is first in the catalog): Moon, Contact, Gattaca | — | İdil |
-| 8 | Diary: search `arr` | Only Arrival, with "A-note" on the card | — | İdil / Çağrı |
-| 9 | Search `ARR` + genre Drama | "No matches", text `No Drama films in your diary match “ARR”.` | — | İdil / Çağrı |
-| 10 | Clear filters | Both cards, search box empty, genre "All genres" | — | Çağrı |
+| 1 | A signs in | Diary: "0 films logged", "No films yet" | Pass: "0 films logged", "No films yet" | Cihad / Çağrı |
+| 2 | Open Recommendations | "Start with these": The Shawshank Redemption, Spirited Away, The Grand Budapest Hotel | Pass: Start with these: The Shawshank Redemption, Spirited Away, The Grand Budapest Hotel | İdil |
+| 3 | Add movie: blank title, year 2016, rating 11, watched date tomorrow; save | Title, rating and date errors; focus on title; nothing saved | Pass: title, rating and date errors; focus on title; 0 rows in Supabase | İdil |
+| 4 | Fix it: Arrival, 2016, Sci-Fi, 2026-10-14, 9, note "A-note"; press Save twice quickly | Back on the diary with "Movie saved."; exactly 1 Arrival card, note shown | Pass: "Movie saved."; 1 Arrival row in Supabase, note shown | İdil |
+| 5 | Reload the diary (F5) | Arrival still there: it is stored in Supabase | Pass: Arrival read back from Supabase | Cihad |
+| 6 | Add Whiplash, 2014, Drama, 2026-11-02, 8 | "2 films logged", Whiplash first (newer watch date) | Pass: "2 films logged", Whiplash first | İdil / Çağrı |
+| 7 | Open Recommendations | "Picked for you", "Because you rated Sci-Fi highly." (1–1 tie, Sci-Fi is first in the catalog): Moon, Contact, Gattaca | Pass: "Because you rated Sci-Fi highly.": Moon, Contact, Gattaca | İdil |
+| 8 | Diary: search `arr` | Only Arrival, with "A-note" on the card | Pass: only Arrival, "A-note" shown | İdil / Çağrı |
+| 9 | Search `ARR` + genre Drama | "No matches", text `No Drama films in your diary match “ARR”.` | Pass: `No Drama films in your diary match “ARR”.` | İdil / Çağrı |
+| 10 | Clear filters | Both cards, search box empty, genre "All genres" | Pass: both cards, search empty, "All genres" | Çağrı |
 
 ### Edit, delete, recommendations again
 
 | # | Step | Expected | Observed | Owner if it fails |
 |---|---|---|---|---|
-| 11 | Edit Arrival: rating 9 → 7, note "A-note edited"; save | "Movie saved.", still 2 cards, Arrival shows 7 and the new note | — | İdil |
-| 12 | Open Recommendations | "Because you rated Drama highly.": The Shawshank Redemption, Moonlight, Manchester by the Sea (Whiplash is skipped, it is watched) | — | İdil |
-| 13 | Edit Whiplash: rating 8 → 7; open Recommendations | "Start with these": the three default picks again | — | İdil |
-| 14 | Search `edited` | No match: search looks at the title only, not the note | — | İdil |
-| 15 | Delete Whiplash → "Keep movie" | Nothing deleted, focus back on Whiplash's Delete button | — | İdil / Çağrı |
-| 16 | Search `whip`, delete Whiplash → "Delete movie" | Card gone, "No matches" (not "No films yet"), "1 film logged", "Movie deleted." | — | İdil / Çağrı |
-| 17 | Clear filters, then reload | Only Arrival; Whiplash does not come back | — | İdil / Cihad |
-| 18 | Edit Arrival back to 9; open Recommendations | Sci-Fi again: Moon, Contact, Gattaca | — | İdil |
+| 11 | Edit Arrival: rating 9 → 7, note "A-note edited"; save | "Movie saved.", still 2 cards, Arrival shows 7 and the new note | Pass: "Movie saved.", 2 cards, stored rating 7, new note shown | İdil |
+| 12 | Open Recommendations | "Because you rated Drama highly.": The Shawshank Redemption, Moonlight, Manchester by the Sea (Whiplash is skipped, it is watched) | Pass: Drama: The Shawshank Redemption, Moonlight, Manchester by the Sea | İdil |
+| 13 | Edit Whiplash: rating 8 → 7; open Recommendations | "Start with these": the three default picks again | Pass: "Start with these", default picks | İdil |
+| 14 | Search `edited` | No match: search looks at the title only, not the note | Pass: "No matches" | İdil |
+| 15 | Delete Whiplash → "Keep movie" | Nothing deleted, focus back on Whiplash's Delete button | Pass: 2 rows, focus on Whiplash's Delete | İdil / Çağrı |
+| 16 | Search `whip`, delete Whiplash → "Delete movie" | Card gone, "No matches" (not "No films yet"), "1 film logged", "Movie deleted." | Pass: "No matches", "1 film logged", "Movie deleted."; 1 row in Supabase | İdil / Çağrı |
+| 17 | Clear filters, then reload | Only Arrival; Whiplash does not come back | Pass: only Arrival before and after reload | İdil / Cihad |
+| 18 | Edit Arrival back to 9; open Recommendations | Sci-Fi again: Moon, Contact, Gattaca | Pass: Sci-Fi: Moon, Contact, Gattaca | İdil |
 
 ### Errors (FR-07)
 
 | # | Step | Expected | Observed | Owner if it fails |
 |---|---|---|---|---|
-| 19 | Offline: add a movie and save | "Movie not saved. Check your connection and try again."; typed text kept; no card added after going online | — | İdil |
-| 20 | Offline: delete Arrival → "Delete movie" | "Movie not deleted. Check your connection and try again."; card stays | — | İdil |
-| 21 | Offline: open Recommendations | Error state, no list | — | İdil |
-| 22 | Online: open `movie.html?id=` with Whiplash's old id (from step 16) | "This movie isn’t in your diary. It may have been deleted."; fields locked | — | İdil |
-| 23 | Sign out, sign in as B, open the diary and Recommendations | None of A's films or notes; recommendations from B's diary only | — | Cihad |
-| 24 | Whole run | No red errors in the Console | — | All |
+| 19 | Offline: add a movie and save | "Movie not saved. Check your connection and try again."; typed text kept; no card added after going online | Pass: save error shown, text kept, still 1 row after going online | İdil |
+| 20 | Offline: delete Arrival → "Delete movie" | "Movie not deleted. Check your connection and try again."; card stays | Pass: delete error shown, card stays | İdil |
+| 21 | Offline: open Recommendations | Error state, no list | Pass: error state, no list | İdil |
+| 22 | Online: open `movie.html?id=` with Whiplash's old id (from step 16) | "This movie isn’t in your diary. It may have been deleted."; fields locked | Pass: not-found message, fields locked | İdil |
+| 23 | Sign out, sign in as B, open the diary and Recommendations | None of A's films or notes; recommendations from B's diary only | Pass: B sees only Moonlight; recs Whiplash, The Shawshank Redemption, Manchester by the Sea; A's Arrival link shows the not-found message | Cihad |
+| 24 | Whole run | No red errors in the Console | Pass: no page errors | All |
 
 Account switching was already checked by Cihad on 14–15 December (`docs/data.md`); step 23 only repeats it on the final build.
 
@@ -351,7 +351,13 @@ Before the browser run, all 24 steps were run in Node with jsdom on the real pag
 
 Result: 24/24 as expected, no page errors. Same expected values as the tables above (for example step 9: `No Drama films in your diary match “ARR”.`; step 12: The Shawshank Redemption, Moonlight, Manchester by the Sea; step 16: "1 film logged", "No matches", "Movie deleted.").
 
-The "Observed" columns stay empty until the run in a real browser with a signed-in account.
+### Live run (17 December)
+
+The "Observed" columns above come from this run. All 24 steps were run on the merged build (`main` = `development`) against the **live Supabase project**, with two new test accounts A and B (email confirmation is off, so they signed in right away). The real pages and all real modules were used, including `entries.js`, `client.js` and supabase-js; only the browser was replaced by jsdom. "Offline" means every network request was made to fail. Step 23 also opened A's Arrival link as B and got the not-found message, so RLS hid A's row.
+
+Result: 24/24 passed, no page errors. The test rows were deleted afterwards; the two test accounts stay in the project.
+
+Not covered: Bootstrap's modal animation, CSS layout and DevTools' own offline mode. Steps 0–6 of the demo in section 9 were run in a real browser on the same day.
 
 ## 9. Demo script (day 09)
 
