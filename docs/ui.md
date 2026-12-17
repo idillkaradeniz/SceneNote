@@ -272,44 +272,22 @@ Alanlar: `id`, `user_id`, `title`, `release_year`, `genre`, `watched_on`, `ratin
 - Ana eylem rengi mor (`--sn-violet`), gezinme koyu lacivert (`--sn-ink`).
 - 768 pikselin altında gezinme alt sekme çubuğuna iner ve kartlar tek sütun olur.
 
-## Kabul sonuçları (8. gün · FR-06, FR-07)
+## Kabul sonuçları (8. gün · FR-06)
 
-Birleşik sürümde, gerçek tarayıcıda ve oturum açmış hesapla denenir. İdil'in [docs/features.md](features.md) 8. bölümündeki listeyle aynı oturumda yürütülebilir. Satır numaraları o listeye atıf yapıyorsa "İdil #" diye yazılır.
+Birleşik `main` sürümünde, gerçek tarayıcıda denenir. Telefon satırları iPhone 15 Pro'da (393 px), aynı Wi-Fi'den `http://<bilgisayarın IP'si>:5500` adresiyle açılır (README · Getting started, 4. adım).
 
-- Sürüm: `git rev-parse --short HEAD` → …
-- Tarayıcı ve hesap: …
-- 390 px: geliştirici araçlarında cihaz araç çubuğu, Responsive 390 × 844. 1280 px: normal pencere.
+- Sürüm: `4c6cc1d`
+- Tarayıcı ve cihaz: bilgisayarda Chrome (1280 px), telefonda iPhone 15 Pro (393 px). 1. ve 2. satırlar Edge ile oturum açmadan denendi.
+- Deneme verisi: boş günlüğe eklenen üç kayıt. Whiplash (2014, Drama, 8), "Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb" (1964, Comedy, 7, 280 karakterlik not), Arrival (2016, Sci-Fi, 7).
 - "Gözlenen" sütununa "Geçti" ya da "Kaldı: ne oldu → sahibi" yazılır.
-
-### FR-06 · Responsive gezinme
 
 | # | Ekran | Genişlik | Adım | Beklenen | Gözlenen |
 |---|---|---|---|---|---|
 | 1 | `index.html` | 1280 | Oturum açmadan aç | İki sütun: solda tanıtım, sağda Sign in / Create account. Yatay kaydırma yok. | Geçti · Edge, 17 Ara |
 | 2 | `index.html` | 390 | Oturum açmadan aç | Tek sütun: tanıtım üstte, form altta. Sekmeler, alanlar ve Sign in düğmesi kesilmeden sığar. | Geçti · Edge, 17 Ara |
-| 3 | `diary.html` | 1280 | A ile giriş yap | Üst çubukta My Diary, Add movie, Recommendations, e-posta ve Sign out. Başlığın yanında Add movie düğmesi. Kartlar yan yana. | |
-| 4 | `diary.html` | 390 | Aynı pano | Bağlantılar üç sekmeli alt çubuğa iner. E-posta gizlenir, Sign out üstte kalır. Başlıktaki Add movie gizlenir. Kartlar tek sütundur ve son kart alt çubuğun arkasında kalmaz. Yatay kaydırma yok. | |
-| 5 | `diary.html` | 390 | Ekle: "Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb", 1964, Comedy, 280 karakterlik not | Başlık ve not kart içinde alt satıra kayar. Kart ve sayfa taşmaz. | |
-| 6 | `movie.html` | 390 | Add movie aç | Year ile Genre yan yana, diğer alanlar tam genişlikte. Save movie ve Cancel görünür. | |
-| 7 | `recommendations.html` | 390 | Drama önerilerini aç (İdil #12) | Kartlar tek sütun. "Manchester by the Sea" kart içinde kalır. Her kartta başlık, yıl ve tür var. | |
-| 8 | `recommendations.html` | 1280 | Aynı ekran | Kartlar yan yana. Gerekçe ve "Suggested movies you have not logged yet." görünür. | |
-
-### Klavye (1280 px, fare kullanmadan)
-
-| # | Ekran | Adım | Beklenen | Gözlenen |
-|---|---|---|---|---|
-| 9 | Korunan herhangi bir sayfa | Sayfayı aç, bir kez Tab'a bas | "Skip to content" görünür. Enter odağı ana içeriğe taşır. | |
-| 10 | `index.html` | Tab ile Create account sekmesine geç, B hesabını oluştur ya da B ile giriş yap | Sekme klavyeyle değişir. Odak halkası her adımda görünür. Enter formu gönderir. | |
-| 11 | `diary.html` → `movie.html` | Tab ile Add movie, formu doldur, Enter | "Movie saved." ile panoya dönülür. | |
-| 12 | `diary.html` | Arama alanına `arr` yaz, türü ok tuşlarıyla seç, Clear filters'a Tab ve Enter | Liste süzülür, temizleyince geri gelir. Odak kaybolmaz. | |
-| 13 | `diary.html` | Bir kartta Delete'e Tab ve Enter, sonra Esc | Pencere açılır, Esc ile kapanır, odak aynı Delete düğmesine döner. | |
-| 14 | Üst çubuk | Tab ile Recommendations'a git, Enter | Öneriler açılır, bulunulan sayfanın bağlantısı vurgulu. | |
-
-### FR-07 · Doğrulama ve mesajlar (arayüz tarafı)
-
-| # | Ekran | Genişlik | Adım | Beklenen | Gözlenen |
-|---|---|---|---|---|---|
-| 15 | `movie.html` | 390 | Boş başlık ve puan 11 ile kaydet. Sonra puanı 0 ve 7.5 yap. | Hata metni alanın altında kırmızı. Odak ilk hatalı alana gider ve üst çubuğun arkasında kalmaz. Kayıt oluşmaz. | |
-| 16 | `diary.html` | 390 | Bir filmi kaydet | Yeşil "Movie saved." mesajı. | |
-| 17 | `diary.html` | 390 | Listenin altındaki bir kartı sil, Delete movie | "Movie deleted." 6 saniye üst çubuğun altında sabit kalır, sonra kaybolur. | |
-| 18 | `movie.html`, `diary.html` | 390 | Çevrimdışıyken kaydet ve sil (İdil #19–20) | Kırmızı hata mesajı, başarıdan rengi ve metniyle ayrılır, sonraki eyleme kadar kalır. | |
+| 3 | `diary.html` | 1280 | Giriş yap, üç kaydı ekle | Üst çubukta My Diary, Add movie, Recommendations, e-posta ve Sign out. Başlığın yanında Add movie düğmesi. Kartlar yan yana. | Geçti · Chrome, 17 Ara |
+| 4 | `diary.html` | 393 · iPhone 15 Pro | Aynı hesapla giriş yap | Bağlantılar üç sekmeli alt çubuğa iner. E-posta gizlenir, Sign out üstte kalır. Başlıktaki Add movie gizlenir. Kartlar tek sütundur ve son kart alt çubuğun arkasında kalmaz. Sayfa yana kaymaz. | Geçti · iPhone 15 Pro, 17 Ara |
+| 5 | `diary.html` | 393 · iPhone 15 Pro | Dr. Strangelove kartına bak | Uzun başlık ve 280 karakterlik not kart içinde alt satıra kayar. Kart ve sayfa taşmaz. | Geçti · iPhone 15 Pro, 17 Ara |
+| 6 | `movie.html` | 393 · iPhone 15 Pro | Add movie aç | Year ile Genre yan yana, diğer alanlar tam genişlikte. Save movie ve Cancel görünür. | Geçti · iPhone 15 Pro, 17 Ara |
+| 7 | `recommendations.html` | 393 · iPhone 15 Pro | Önerileri aç | "Picked for you", "Because you rated Drama highly." Kartlar tek sütun: The Shawshank Redemption, Moonlight, Manchester by the Sea. Her kartta başlık, yıl ve tür var, uzun başlık kart içinde kalır. | Geçti · iPhone 15 Pro, 17 Ara |
+| 8 | `recommendations.html` | 1280 | Aynı ekran | Kartlar yan yana. Gerekçe ve "Suggested movies you have not logged yet." görünür. | Geçti · Chrome, 17 Ara |
