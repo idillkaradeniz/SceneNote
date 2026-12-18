@@ -6,6 +6,8 @@ Remember what you watched, preserve your thoughts, and discover your next film t
 
 > Web Programming · Final Project · 2026
 
+**GitHub repository:** https://github.com/idillkaradeniz/SceneNote
+
 ---
 
 ## About the project
@@ -102,11 +104,11 @@ Recommendations run in the browser using a small local movie catalog.
 
 ## Team
 
-| Member | Role | Responsibilities |
-|---|---|---|
-| Muhammed Çağrı Yıldız | Frontend & visual design | Wireframes, layout, dashboard cards, responsive CSS and navigation |
-| Cihad Ahmed Üzümcü | Authentication & database | Supabase project, database table, signup/login, RLS policies |
-| İdil Karadeniz | Movie interactions & suggestions | Add/edit form, validation, search and filter, genre-based recommendation logic |
+| Member | GitHub | Role | Responsibilities |
+|---|---|---|---|
+| Muhammed Çağrı Yıldız | [mcyai](https://github.com/mcyai) | Frontend & visual design | Wireframes, layout, dashboard cards, responsive CSS and navigation |
+| Cihad Ahmed Üzümcü | [cihaduzumcu](https://github.com/cihaduzumcu) | Authentication & database | Supabase project, database table, signup/login, RLS policies |
+| İdil Karadeniz | [idillkaradeniz](https://github.com/idillkaradeniz) | Movie interactions & suggestions | Add/edit form, validation, search and filter, genre-based recommendation logic |
 
 Every member owns a clearly defined module and takes part in integration, manual testing, documentation and the final presentation.
 
